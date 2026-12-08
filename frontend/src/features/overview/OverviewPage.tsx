@@ -1,0 +1,109 @@
+import { Database, GitCommitHorizontal, Server, Timer } from "lucide-react";
+import { PageHeader } from "../../components/common/PageHeader";
+import { ErrorState, LoadingState } from "../../components/common/states";
+import { useDatabaseHealth, useHealth } from "../../hooks/useHealth";
+import { NAV_ITEMS } from "../../app/navigation";
+
+/**
+ * Overview: Phase 0 delivers only what is genuinely available - live system
+ * status read from the backend. Business dashboards arrive with Phase 4.
+ */
+export function OverviewPage() {
+  const health = useHealth();
+  const dbHealth = useDatabaseHealth();
+
+  return (
+    <div>
+      <PageHeader
+        title="Overview"
+        description="DUO platform status. Business, customer, product and predictive dashboards are delivered by later phases and will appear here."
+      />
+
+      <section aria-label="System status" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatusCard
+          icon={<Server className="h-4 w-4 text-accent-600" />}
+          title="API service"
+          isLoading={health.isPending}
+          error={health.isError ? health.error.message : null}
+          onRetry={() => void health.refetch()}
+          value={health.data ? health.data.service : null}
+          meta={health.data ? `v${health.data.version} · ${health.data.environment}` : null}
+        />
+        <StatusCard
+          icon={<Database className="h-4 w-4 text-accent-600" />}
+          title="Database"
+          isLoading={dbHealth.isPending}
+          error={dbHealth.isError ? dbHealth.error.message : null}
+          onRetry={() => void dbHealth.refetch()}
+          value={dbHealth.data ? dbHealth.data.database : null}
+          meta={dbHealth.data ? `${dbHealth.data.latency_ms} ms query latency` : null}
+        />
+        <StatusCard
+          icon={<Timer className="h-4 w-4 text-accent-600" />}
+          title="Last health check"
+          isLoading={health.isPending}
+          error={health.isError ? health.error.message : null}
+          onRetry={() => void health.refetch()}
+          value={health.data ? new Date(health.data.timestamp).toLocaleTimeString() : null}
+          meta={health.data ? "polled every 30 seconds" : null}
+        />
+      </section>
+
+      <section aria-label="Roadmap" className="mt-8">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+          <GitCommitHorizontal className="h-4 w-4 text-gray-400" aria-hidden="true" />
+          Module delivery status
+        </h2>
+        <ul className="mt-3 divide-y divide-gray-100 rounded border border-gray-200 bg-white">
+          {NAV_ITEMS.filter((item) => item.path !== "/").map((item) => (
+            <li key={item.path} className="flex items-center justify-between px-4 py-2.5">
+              <span className="text-sm text-gray-700">{item.label}</span>
+              <span className="text-xs font-medium text-gray-400">
+                {item.phase === 0 ? "delivered" : `phase ${item.phase}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function StatusCard({
+  icon,
+  title,
+  value,
+  meta,
+  isLoading,
+  error,
+  onRetry,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  value: string | null;
+  meta: string | null;
+  isLoading: boolean;
+  error: string | null;
+  onRetry: () => void;
+}) {
+  return (
+    <article className="rounded border border-gray-200 bg-white p-4">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-400">
+        {icon}
+        {title}
+      </div>
+      <div className="mt-3">
+        {isLoading ? (
+          <LoadingState label="Checking…" />
+        ) : error ? (
+          <ErrorState message={error} onRetry={onRetry} />
+        ) : (
+          <>
+            <p className="text-base font-semibold text-gray-900">{value}</p>
+            {meta ? <p className="mt-1 text-xs text-gray-500">{meta}</p> : null}
+          </>
+        )}
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,61 @@
+[project]
+name = "duo"
+version = "0.1.0"
+description = "DUO - Unified Business, Product & Decision Intelligence Platform"
+readme = "README.md"
+requires-python = ">=3.14"
+
+# The root project is virtual: it aggregates the workspace member (backend)
+# and dev tooling. `uv sync` installs everything into the single root .venv.
+dependencies = ["duo-backend"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+duo-backend = { workspace = true }
+
+[tool.uv.workspace]
+members = ["backend"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-asyncio>=1.1",
+    "httpx>=0.29",
+    "ruff>=0.17",
+    "mypy>=1.19",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["backend"]
+extend-exclude = ["backend/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RET"]
+ignore = [
+    "E501",
+    # FastAPI dependency-injection idiom (`Depends(...)` in defaults).
+    "B008",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["backend/app"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+exclude = "backend/migrations/"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"

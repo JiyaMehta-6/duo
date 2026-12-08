@@ -1,0 +1,33 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# --- Virtual environments ---
+.venv/
+
+# --- Secrets & local config ---
+.env
+.env.local
+
+# --- Databases (local artefacts) ---
+*.db
+*.sqlite3
+data/generated/
+
+# --- Node ---
+node_modules/
+frontend/dist/
+coverage/
+*.tsbuildinfo
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

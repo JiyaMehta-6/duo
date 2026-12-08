@@ -1,0 +1,19 @@
+[project]
+name = "duo-backend"
+version = "0.1.0"
+description = "DUO backend - FastAPI application layer, analytics and intelligence services"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "sqlalchemy>=2.0.40",
+    "alembic>=1.16",
+    "pydantic>=2.11",
+    "pydantic-settings>=2.9",
+    "python-multipart>=0.0.20",
+]
+
+# Non-packaged workspace member: code is consumed directly from backend/app
+# via pythonpath (pytest) / uvicorn --app-dir (runtime).
+[tool.uv]
+package = false

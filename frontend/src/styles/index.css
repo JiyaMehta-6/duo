@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   DUO design tokens - restrained, professional palette.
+   Neutral surfaces, one accent, semantic status colours.
+------------------------------------------------------------------- */
+@theme {
+  --color-accent-50: #eef4ff;
+  --color-accent-100: #dce7ff;
+  --color-accent-500: #3b64d6;
+  --color-accent-600: #2f52bd;
+  --color-accent-700: #26429b;
+
+  --color-success-50: #ecfdf3;
+  --color-success-600: #067647;
+  --color-warning-50: #fffaeb;
+  --color-warning-600: #b54708;
+  --color-danger-50: #fef3f2;
+  --color-danger-600: #b42318;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #f7f8fa;
+  color: #16181d;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
