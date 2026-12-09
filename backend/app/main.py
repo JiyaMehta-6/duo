@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
-from app.api.v1 import health
+from app.api.v1 import api_router
 from app.core.config import settings
 
 logging.basicConfig(
@@ -38,7 +38,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    app.include_router(health.router, prefix="/api/v1")
+    app.include_router(api_router, prefix="/api/v1")
 
     @app.get("/", tags=["meta"])
     def root() -> dict[str, str]:

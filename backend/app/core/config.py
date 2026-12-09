@@ -9,6 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/core/config.py -> repo root is three levels up.
@@ -33,7 +34,9 @@ class Settings(BaseSettings):
     debug: bool = True
 
     # Security
-    secret_key: str = "dev-only-secret-change-me"
+    # Development default only - MUST be overridden with a random value in
+    # production (>= 32 chars for HS256). See .env.example.
+    secret_key: str = "dev-only-secret-change-me-0123456789-abcdefghijklmnop"
     access_token_expire_minutes: int = 30
 
     # Database - SQLite by default (zero-cost, local). PostgreSQL can be set
@@ -50,6 +53,22 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @model_validator(mode="after")
+    def _refuse_unsafe_production_settings(self) -> Settings:
+        """Fail fast instead of shipping a guessable token secret."""
+        if not self.is_production:
+            return self
+        if self.secret_key == type(self).model_fields["secret_key"].default:
+            raise ValueError(
+                "DUO_SECRET_KEY still holds the development default; "
+                "generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+            )
+        if len(self.secret_key) < 32:
+            raise ValueError("DUO_SECRET_KEY must be at least 32 characters in production")
+        if self.debug:
+            raise ValueError("DUO_DEBUG must be false in production")
+        return self
 
 
 @lru_cache

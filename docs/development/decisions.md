@@ -75,3 +75,86 @@ in Phase 0 (API/database health from the backend).
 **Decision.** Pin `typescript ~5.9.3` for frontend type checking and lint compatibility.
 
 **Consequences.** Upgrade to TS 7 once typescript-eslint announces support.
+
+---
+
+## ADR-006 — Cross-workspace access returns 404, not 403
+
+**Context.** A workspace the caller does not belong to is both invisible and forbidden to them.
+Returning 403 confirms that an ID exists, which turns the API into an existence oracle: anyone
+could enumerate workspace IDs and learn how many tenants the deployment has.
+
+**Decision.** `workspace_access()` in `backend/app/api/deps.py` raises **404** when the caller
+has no membership, and only raises **403** (naming the required role) once membership is
+established but the role is too low. The 404 body is identical to a genuinely missing workspace.
+
+**Consequences.**
+
+- Non-members cannot distinguish "does not exist" from "not yours".
+- Members still get an actionable 403 that states which role is required, so the UI can explain
+  the denial instead of showing a dead end.
+- Covered by `test_non_member_cannot_read_workspace` and `test_non_member_cannot_list_members_or_mutate`.
+
+---
+
+## ADR-007 — Separate tables for B2B and B2C entities
+
+**Context.** Both models need an "entity that buys from us" — a `Customer` in B2C and an
+`Account` in B2B — and the obvious shortcut is one table with a `type` column.
+
+**Decision.** Keep `customers` / `transactions` / `transaction_items` / `inventory_records` for
+B2C and `accounts` / `contacts` / `subscriptions` / `feature_events` for B2B. Only truly shared
+concerns (`users`, `workspaces`, `events`, `audit_logs`, the Data Studio tables) are shared.
+
+**Consequences.**
+
+- No column that is meaningless for half the rows (e.g. `seats` on a retail customer, or
+  `subscription` on a one-off order); no nullable-column soup.
+- Each side's constraints and indexes can be exact rather than conditional.
+- The cost is paid in Phase 3: the shared analytics engine must normalise both shapes into one
+  metric registry. That is the platform's whole point, so the work is done once, deliberately,
+  rather than papered over with polymorphic queries.
+- Business-model-specific profile defaults (`sales_cycle_days` for B2B, `target_repeat_rate`
+  for B2C) follow the same rule: same table, disjoint config keys.
+
+---
+
+## ADR-008 — Demo accounts use the reserved `.example` TLD
+
+**Context.** The first seed used `duo@demo.local`. `email-validator` (pulled in by Pydantic's
+`EmailStr`) rejects `.local` as a special-use TLD, so **every seeded demo account failed to log
+in with a 422**. The bug was invisible to the unit tests, which register users through the API
+with `example.com` addresses, and was only found by the live smoke test.
+
+**Decision.** Demo accounts are `duo@demo.example` and `analyst@demo.example`. `.example` is
+reserved by RFC 2606 for documentation, so it is both valid for the validator and guaranteed
+never to resolve to a real mailbox.
+
+**Consequences.**
+
+- `test_seeded_demo_accounts_can_log_in` now logs in through the real API as both seeded users
+  and asserts a 200, so the failure mode cannot come back.
+- Same class of mistake is avoided for future fixtures: never use `.local`, `.test` or
+  `.invalid` in an address that must pass validation.
+
+---
+
+## ADR-009 — Session token in `localStorage`
+
+**Context.** Authentication needs to survive a page reload. The alternatives are an `httpOnly`
+cookie (stronger against XSS, but introduces CSRF handling and cross-origin cookie plumbing
+while the Vite dev server proxies to a different port) or in-memory state only (lost on
+reload).
+
+**Decision.** Store the JWT in `localStorage` under `duo.token` and send it as
+`Authorization: Bearer …`. A 401 from any request clears it and emits `duo:unauthorized`, which
+the `AuthProvider` listens for to return the UI to the login screen.
+
+**Consequences.**
+
+- Simple, testable and works unchanged behind the dev proxy.
+- The token is readable by any script on the page, so it is only as safe as the frontend's XSS
+  posture. Acceptable here: there is no third-party script, the token expires in 30 minutes, and
+  the app is not handling real personal data.
+- If the app ever embeds third-party widgets or serves multiple origins, move to `httpOnly`
+  `SameSite=Strict` cookies and add CSRF protection.

@@ -1,9 +1,14 @@
 /**
  * Minimal typed fetch wrapper for the DUO API.
  *
- * - All errors are converted to `ApiError` with a user-safe message.
+ * - Attaches the session token when present.
+ * - All errors become `ApiError` with a user-safe message.
  * - Never leaks stack traces or raw server internals to the UI.
+ * - A 401 clears the session and emits `duo:unauthorized` so the app can
+ *   route to the login screen.
  */
+
+const TOKEN_KEY = "duo.token";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -15,11 +20,24 @@ export class ApiError extends Error {
   }
 }
 
+export function getToken(): string | null {
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string): void {
+  window.localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken(): void {
+  window.localStorage.removeItem(TOKEN_KEY);
+}
+
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  const token = getToken();
 
   try {
     const response = await fetch(path, {
@@ -27,9 +45,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       signal: controller.signal,
       headers: {
         Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
         ...(init?.headers ?? {}),
       },
     });
+
+    if (response.status === 401) {
+      clearToken();
+      window.dispatchEvent(new CustomEvent("duo:unauthorized"));
+    }
 
     if (!response.ok) {
       let detail = `Request failed (${response.status})`;
@@ -42,6 +67,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       throw new ApiError(detail, response.status);
     }
 
+    if (response.status === 204) {
+      return undefined as T;
+    }
     return (await response.json()) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -56,4 +84,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   get: <T>(path: string): Promise<T> => request<T>(path),
+  post: <T>(path: string, body?: unknown): Promise<T> =>
+    request<T>(path, {
+      method: "POST",
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  patch: <T>(path: string, body: unknown): Promise<T> =>
+    request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
+  delete: <T>(path: string): Promise<T> => request<T>(path, { method: "DELETE" }),
 };

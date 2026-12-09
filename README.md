@@ -34,10 +34,12 @@ reporting, CLV prediction and retention recommendations **without being calculat
 | 07 | Decision Intelligence | Evidence-backed recommendations | ⏳ Phase 10 |
 | 08 | Data Studio | Import, validate, map, version datasets | ⏳ Phase 2 |
 
-**Current status: Phase 0 (project foundation) complete.** The application shell, health
-endpoints, migrations, lint/type/test tooling and CI are implemented and tested. Modules are
-delivered phase by phase; unimplemented modules display an honest "scheduled for Phase N"
-state — **never fake charts or hardcoded metrics**.
+**Current status: Phase 1 (schema, authentication, workspaces, synthetic data) complete.**
+Full 33-table schema with migrations, JWT authentication with bcrypt password hashing, B2B/B2C
+workspace isolation with four-level RBAC, audit logging, and a deterministic synthetic dataset
+(≈70k rows + sample CSVs) reproducible with `make seed`. Modules are delivered phase by phase;
+unimplemented modules display an honest "scheduled for Phase N" state — **never fake charts or
+hardcoded metrics**.
 
 ---
 
@@ -118,7 +120,22 @@ cp .env.example .env    # sensible development defaults are built in
 uv run alembic -c backend/alembic.ini upgrade head
 ```
 
-### 4. Run
+### 4. Seed the demo environment (optional, but recommended)
+
+```bash
+uv run python -m scripts.seed        # or: make seed
+```
+
+Creates two demo users, a B2C e-commerce workspace and a B2B SaaS workspace with ~70k rows of
+deterministic **synthetic** history (no real personal data, no external services), plus sample
+CSVs under `data/sample/`. Use `make reset-demo` to wipe and regenerate.
+
+```
+duo@demo.example      / duo-demo-1234   owner of both workspaces
+analyst@demo.example  / duo-demo-1234   analyst on B2C, viewer on B2B
+```
+
+### 5. Run
 
 ```bash
 # terminal 1 — API on :8000
@@ -128,10 +145,10 @@ uv run uvicorn app.main:app --app-dir backend --reload
 cd frontend && npm run dev
 ```
 
-Open **http://localhost:5173** — the overview page shows live API/database status fetched
-from the backend. API docs: **http://localhost:8000/api/docs**.
+Open **http://localhost:5173** — sign in with a demo account above. API docs:
+**http://localhost:8000/api/docs**.
 
-### 5. Verify
+### 6. Verify
 
 ```bash
 uv run pytest          # backend tests
@@ -168,10 +185,10 @@ duo/
 
 ## Roadmap
 
-Phase-by-phase delivery (see `docs/development/roadmap.md`):
+Phase-by-phase delivery (see `docs/development/`):
 
 0. ✅ Foundation — app shell, health endpoints, migrations, lint/type/test, CI
-1. Database schema, authentication, B2B/B2C workspaces, synthetic seed data
+1. ✅ Database schema, authentication, B2B/B2C workspaces, RBAC, synthetic seed data
 2. Data Studio (CSV/Excel import, validation, mapping, quality reports)
 3. Shared analytics engine (metric registry, aggregations, statistics)
 4–8. Business / Customer / Product / Market / Predictive intelligence
@@ -180,23 +197,43 @@ Phase-by-phase delivery (see `docs/development/roadmap.md`):
 11. Integration, performance, global filters, full test pass
 12. GitHub release: docs, diagrams, screenshots, contribution guides
 
+Each phase ships with its own tests and a written summary in `docs/development/`.
+
 ---
 
-## Known limitations (Phase 0)
+## Known limitations
 
-- Only the foundation is implemented; modules 01–08 are scheduled and clearly labelled as
-  pending in the UI.
+- Modules 01–08 are scheduled and clearly labelled as pending in the UI — no placeholder
+  charts or hardcoded metrics exist anywhere (ADR-004).
+- The shared analytics engine (metric registry, aggregations) arrives in Phase 3; nothing
+  computes a KPI twice yet because nothing computes it at all outside Data Studio.
 - **Docker is intentionally not used** — the project runs directly with `uv` + `npm` by
-  design decision (see `docs/development/decisions.md`).
-- No authentication yet (arrives in Phase 1). The local dev server exposes only health
-  endpoints; do not expose it publicly without Phase 1 security controls.
-- Sample datasets arrive in Phase 1.
+  design decision (ADR-002).
+- Auth tokens are kept in `localStorage` (ADR-009); fine for this threat model, would move to
+  `httpOnly` cookies if third-party scripts were ever introduced.
+- SQLite is the default database; PostgreSQL is supported through `DUO_DATABASE_URL` but has
+  not been exercised in CI.
+- Phase 1 data is synthetic and clearly labelled as such (`is_demo`, `source='synthetic'`).
+
+---
+
+## Testing
+
+```bash
+uv run pytest     # 37 backend tests
+cd frontend && npm run test   # 21 frontend tests
+```
+
+Both suites run in CI on every push (`/.github/workflows/ci.yml`): ruff, mypy, Alembic
+migrations, pytest / eslint, prettier, tsc, vitest and a production build.
 
 ---
 
 ## Contributing
 
-Contributions are welcome once Phase 1 lands — see `CONTRIBUTING.md` (Phase 12).
+Contributions are welcome. The project is structured phase by phase — start with
+`docs/development/decisions.md` (the ADR log) and `docs/development/phase-1.md`. A dedicated
+`CONTRIBUTING.md` arrives in Phase 12.
 
 ## Licence
 

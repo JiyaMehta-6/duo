@@ -1,0 +1,241 @@
+sku,name,category,subcategory,price,unit_cost,is_active,launched_on
+SKU-0001,Apparel Product 1,Apparel,,17.63,7.85,True,2025-02-22
+SKU-0002,Electronics Product 2,Electronics,,339.78,193.99,True,2024-08-18
+SKU-0003,Electronics Product 3,Electronics,,117.92,68.27,True,2025-06-03
+SKU-0004,Beauty Product 4,Beauty,,47.98,17.57,True,2024-10-30
+SKU-0005,Sports Product 5,Sports & Outdoors,,19.31,8.86,True,2024-06-24
+SKU-0006,Home Product 6,Home & Kitchen,,48.17,20.81,True,2025-04-25
+SKU-0007,Electronics Product 7,Electronics,,385.19,215.42,True,2025-05-25
+SKU-0008,Apparel Product 8,Apparel,,117.18,49.72,True,2024-09-07
+SKU-0009,Apparel Product 9,Apparel,,107.97,46.18,True,2025-03-10
+SKU-0010,Electronics Product 10,Electronics,,121.86,75.81,True,2025-05-07
+SKU-0011,Sports Product 11,Sports & Outdoors,,94.79,50.17,True,2024-12-12
+SKU-0012,Home Product 12,Home & Kitchen,,124.59,55.52,True,2024-07-02
+SKU-0013,Apparel Product 13,Apparel,,32.97,11.68,True,2025-03-25
+SKU-0014,Home Product 14,Home & Kitchen,,167.47,75.13,True,2025-02-24
+SKU-0015,Sports Product 15,Sports & Outdoors,,174.75,100.34,True,2025-05-31
+SKU-0016,Home Product 16,Home & Kitchen,,23.12,9.23,True,2024-08-30
+SKU-0017,Home Product 17,Home & Kitchen,,122.11,62.64,True,2024-07-22
+SKU-0018,Home Product 18,Home & Kitchen,,53.43,25.46,True,2025-02-02
+SKU-0019,Apparel Product 19,Apparel,,76.27,32.61,True,2025-04-07
+SKU-0020,Electronics Product 20,Electronics,,45.02,29.63,True,2024-07-30
+SKU-0021,Beauty Product 21,Beauty,,42.0,15.67,True,2024-08-15
+SKU-0022,Apparel Product 22,Apparel,,116.96,38.34,True,2025-06-11
+SKU-0023,Electronics Product 23,Electronics,,401.04,212.48,True,2024-05-19
+SKU-0024,Electronics Product 24,Electronics,,209.78,123.61,True,2024-06-12
+SKU-0025,Home Product 25,Home & Kitchen,,96.1,53.88,True,2025-04-23
+SKU-0026,Home Product 26,Home & Kitchen,,119.34,55.62,True,2025-03-30
+SKU-0027,Electronics Product 27,Electronics,,430.24,213.19,True,2025-06-16
+SKU-0028,Apparel Product 28,Apparel,,26.75,11.43,True,2025-01-10
+SKU-0029,Home Product 29,Home & Kitchen,,107.32,62.53,True,2024-06-07
+SKU-0030,Electronics Product 30,Electronics,,348.26,183.47,True,2025-04-12
+SKU-0031,Toys Product 31,Toys & Games,,23.21,10.77,True,2024-08-10
+SKU-0032,Electronics Product 32,Electronics,,254.2,135.75,True,2025-03-06
+SKU-0033,Home Product 33,Home & Kitchen,,124.84,64.65,True,2024-09-25
+SKU-0034,Home Product 34,Home & Kitchen,,22.76,13.55,True,2024-09-06
+SKU-0035,Home Product 35,Home & Kitchen,,23.93,11.04,True,2025-02-19
+SKU-0036,Electronics Product 36,Electronics,,165.43,95.48,True,2025-01-25
+SKU-0037,Electronics Product 37,Electronics,,81.23,40.04,True,2024-08-28
+SKU-0038,Home Product 38,Home & Kitchen,,91.46,46.69,True,2025-04-29
+SKU-0039,Apparel Product 39,Apparel,,59.48,24.18,True,2024-06-08
+SKU-0040,Beauty Product 40,Beauty,,44.83,19.63,True,2024-06-09
+SKU-0041,Sports Product 41,Sports & Outdoors,,68.23,39.71,True,2024-10-30
+SKU-0042,Electronics Product 42,Electronics,,221.62,111.94,True,2025-05-09
+SKU-0043,Sports Product 43,Sports & Outdoors,,129.17,78.78,True,2024-09-13
+SKU-0044,Toys Product 44,Toys & Games,,84.11,33.08,True,2025-03-23
+SKU-0045,Apparel Product 45,Apparel,,105.79,33.8,True,2025-03-24
+SKU-0046,Toys Product 46,Toys & Games,,31.22,12.72,True,2024-10-27
+SKU-0047,Beauty Product 47,Beauty,,49.64,14.56,True,2024-07-13
+SKU-0048,Electronics Product 48,Electronics,,151.1,73.47,True,2024-08-24
+SKU-0049,Electronics Product 49,Electronics,,158.28,106.04,True,2024-10-15
+SKU-0050,Sports Product 50,Sports & Outdoors,,49.8,21.31,True,2025-05-06
+SKU-0051,Electronics Product 51,Electronics,,53.88,27.35,True,2024-11-22
+SKU-0052,Sports Product 52,Sports & Outdoors,,67.74,33.94,True,2024-08-03
+SKU-0053,Beauty Product 53,Beauty,,40.22,15.55,True,2025-02-03
+SKU-0054,Beauty Product 54,Beauty,,21.61,8.01,True,2024-07-08
+SKU-0055,Apparel Product 55,Apparel,,112.55,35.21,True,2025-06-12
+SKU-0056,Toys Product 56,Toys & Games,,89.69,50.57,True,2025-02-27
+SKU-0057,Electronics Product 57,Electronics,,173.33,115.48,True,2025-02-11
+SKU-0058,Electronics Product 58,Electronics,,379.34,204.58,True,2024-08-07
+SKU-0059,Sports Product 59,Sports & Outdoors,,124.85,60.73,True,2024-09-06
+SKU-0060,Beauty Product 60,Beauty,,61.52,26.03,True,2025-04-18
+SKU-0061,Beauty Product 61,Beauty,,16.86,6.64,True,2025-03-01
+SKU-0062,Electronics Product 62,Electronics,,294.55,184.74,True,2024-10-09
+SKU-0063,Toys Product 63,Toys & Games,,14.06,6.19,True,2025-01-26
+SKU-0064,Home Product 64,Home & Kitchen,,33.98,13.06,True,2025-03-26
+SKU-0065,Apparel Product 65,Apparel,,59.91,29.84,True,2025-05-09
+SKU-0066,Beauty Product 66,Beauty,,16.5,7.31,True,2024-12-09
+SKU-0067,Electronics Product 67,Electronics,,79.16,48.95,True,2025-05-27
+SKU-0068,Electronics Product 68,Electronics,,131.05,86.42,True,2024-05-13
+SKU-0069,Sports Product 69,Sports & Outdoors,,214.72,100.94,True,2025-02-15
+SKU-0070,Toys Product 70,Toys & Games,,74.86,28.9,True,2025-06-04
+SKU-0071,Toys Product 71,Toys & Games,,72.59,35.53,True,2024-07-09
+SKU-0072,Sports Product 72,Sports & Outdoors,,71.89,33.25,True,2025-04-22
+SKU-0073,Electronics Product 73,Electronics,,225.04,144.04,True,2024-10-24
+SKU-0074,Sports Product 74,Sports & Outdoors,,194.01,111.64,True,2024-07-14
+SKU-0075,Home Product 75,Home & Kitchen,,157.21,60.88,True,2025-01-25
+SKU-0076,Apparel Product 76,Apparel,,86.35,28.6,True,2024-12-29
+SKU-0077,Electronics Product 77,Electronics,,437.42,281.82,False,2025-02-01
+SKU-0078,Apparel Product 78,Apparel,,51.3,17.58,True,2024-11-05
+SKU-0079,Apparel Product 79,Apparel,,55.45,21.33,True,2025-02-06
+SKU-0080,Apparel Product 80,Apparel,,69.59,23.57,True,2024-06-30
+SKU-0081,Beauty Product 81,Beauty,,46.23,17.44,True,2025-05-12
+SKU-0082,Toys Product 82,Toys & Games,,59.85,25.98,True,2025-04-14
+SKU-0083,Home Product 83,Home & Kitchen,,63.96,32.63,True,2024-11-22
+SKU-0084,Apparel Product 84,Apparel,,35.14,12.9,True,2024-12-04
+SKU-0085,Toys Product 85,Toys & Games,,59.24,30.44,True,2024-09-09
+SKU-0086,Home Product 86,Home & Kitchen,,47.31,20.21,True,2024-08-10
+SKU-0087,Apparel Product 87,Apparel,,61.43,28.09,True,2024-10-17
+SKU-0088,Toys Product 88,Toys & Games,,68.88,29.97,True,2025-01-22
+SKU-0089,Apparel Product 89,Apparel,,50.19,16.88,True,2024-05-28
+SKU-0090,Home Product 90,Home & Kitchen,,147.5,83.72,True,2025-05-24
+SKU-0091,Apparel Product 91,Apparel,,104.22,50.59,True,2024-11-16
+SKU-0092,Apparel Product 92,Apparel,,90.43,38.27,True,2024-11-24
+SKU-0093,Beauty Product 93,Beauty,,8.32,2.49,True,2024-05-18
+SKU-0094,Beauty Product 94,Beauty,,20.47,5.92,True,2024-06-25
+SKU-0095,Electronics Product 95,Electronics,,130.91,66.81,True,2024-10-26
+SKU-0096,Apparel Product 96,Apparel,,70.77,27.47,True,2025-01-05
+SKU-0097,Sports Product 97,Sports & Outdoors,,141.76,67.5,True,2024-10-01
+SKU-0098,Toys Product 98,Toys & Games,,45.67,24.89,True,2024-10-16
+SKU-0099,Beauty Product 99,Beauty,,55.87,22.04,True,2024-05-14
+SKU-0100,Apparel Product 100,Apparel,,43.83,21.24,True,2025-01-21
+SKU-0101,Home Product 101,Home & Kitchen,,162.03,94.35,True,2025-03-31
+SKU-0102,Beauty Product 102,Beauty,,48.27,21.1,True,2024-11-20
+SKU-0103,Apparel Product 103,Apparel,,21.54,7.18,True,2024-11-29
+SKU-0104,Apparel Product 104,Apparel,,88.03,28.93,True,2024-05-21
+SKU-0105,Apparel Product 105,Apparel,,113.99,50.19,True,2024-11-29
+SKU-0106,Toys Product 106,Toys & Games,,43.52,18.08,True,2024-09-10
+SKU-0107,Sports Product 107,Sports & Outdoors,,116.62,65.94,False,2024-10-11
+SKU-0108,Home Product 108,Home & Kitchen,,126.1,64.44,True,2025-03-24
+SKU-0109,Toys Product 109,Toys & Games,,88.46,40.91,True,2024-11-27
+SKU-0110,Beauty Product 110,Beauty,,12.79,4.66,True,2024-10-23
+SKU-0111,Home Product 111,Home & Kitchen,,67.0,33.5,True,2024-12-26
+SKU-0112,Home Product 112,Home & Kitchen,,138.34,57.68,True,2025-02-07
+SKU-0113,Apparel Product 113,Apparel,,93.65,45.85,True,2024-12-19
+SKU-0114,Electronics Product 114,Electronics,,431.85,290.18,True,2025-06-01
+SKU-0115,Electronics Product 115,Electronics,,33.66,21.86,True,2025-04-13
+SKU-0116,Electronics Product 116,Electronics,,427.8,251.12,True,2025-02-05
+SKU-0117,Electronics Product 117,Electronics,,283.08,150.15,True,2025-04-19
+SKU-0118,Electronics Product 118,Electronics,,157.19,88.7,True,2025-01-08
+SKU-0119,Toys Product 119,Toys & Games,,40.02,14.92,True,2025-03-07
+SKU-0120,Beauty Product 120,Beauty,,43.75,18.8,True,2024-05-17
+SKU-0121,Beauty Product 121,Beauty,,53.92,15.68,True,2024-08-31
+SKU-0122,Home Product 122,Home & Kitchen,,83.97,43.54,True,2024-09-30
+SKU-0123,Electronics Product 123,Electronics,,203.52,118.44,True,2024-11-07
+SKU-0124,Apparel Product 124,Apparel,,102.01,36.57,True,2024-11-06
+SKU-0125,Apparel Product 125,Apparel,,83.3,31.39,True,2024-09-14
+SKU-0126,Apparel Product 126,Apparel,,101.7,38.8,True,2025-01-02
+SKU-0127,Sports Product 127,Sports & Outdoors,,35.51,15.75,True,2025-02-12
+SKU-0128,Apparel Product 128,Apparel,,85.16,36.85,True,2024-10-06
+SKU-0129,Electronics Product 129,Electronics,,115.15,59.93,True,2024-12-24
+SKU-0130,Apparel Product 130,Apparel,,107.41,41.77,True,2024-09-25
+SKU-0131,Electronics Product 131,Electronics,,331.03,192.75,True,2024-05-24
+SKU-0132,Apparel Product 132,Apparel,,89.74,36.83,True,2025-06-08
+SKU-0133,Home Product 133,Home & Kitchen,,128.22,68.29,True,2024-08-23
+SKU-0134,Apparel Product 134,Apparel,,51.09,15.36,True,2024-09-08
+SKU-0135,Beauty Product 135,Beauty,,23.44,9.37,True,2025-04-16
+SKU-0136,Home Product 136,Home & Kitchen,,136.8,53.46,True,2024-06-28
+SKU-0137,Electronics Product 137,Electronics,,230.78,123.49,True,2024-05-23
+SKU-0138,Home Product 138,Home & Kitchen,,28.89,16.1,True,2025-02-20
+SKU-0139,Home Product 139,Home & Kitchen,,130.95,74.92,True,2025-05-24
+SKU-0140,Apparel Product 140,Apparel,,88.23,41.89,True,2024-05-27
+SKU-0141,Sports Product 141,Sports & Outdoors,,133.96,70.48,True,2024-11-03
+SKU-0142,Toys Product 142,Toys & Games,,30.2,11.79,True,2025-04-19
+SKU-0143,Home Product 143,Home & Kitchen,,24.45,11.28,True,2025-05-20
+SKU-0144,Sports Product 144,Sports & Outdoors,,209.72,126.45,True,2025-02-09
+SKU-0145,Beauty Product 145,Beauty,,42.56,12.42,True,2025-02-21
+SKU-0146,Home Product 146,Home & Kitchen,,164.63,88.01,True,2024-08-19
+SKU-0147,Home Product 147,Home & Kitchen,,116.33,54.2,True,2024-06-03
+SKU-0148,Beauty Product 148,Beauty,,43.65,17.33,True,2025-05-06
+SKU-0149,Electronics Product 149,Electronics,,56.9,38.66,True,2024-10-29
+SKU-0150,Apparel Product 150,Apparel,,18.43,8.15,True,2025-01-23
+SKU-0151,Apparel Product 151,Apparel,,87.18,27.48,True,2024-07-31
+SKU-0152,Sports Product 152,Sports & Outdoors,,57.96,34.6,True,2025-02-21
+SKU-0153,Toys Product 153,Toys & Games,,76.13,42.96,True,2025-03-24
+SKU-0154,Apparel Product 154,Apparel,,101.55,32.07,True,2024-11-04
+SKU-0155,Beauty Product 155,Beauty,,47.88,12.52,True,2024-10-03
+SKU-0156,Apparel Product 156,Apparel,,77.79,25.06,True,2024-06-05
+SKU-0157,Home Product 157,Home & Kitchen,,27.34,10.62,True,2024-08-26
+SKU-0158,Electronics Product 158,Electronics,,350.02,180.51,True,2024-08-25
+SKU-0159,Beauty Product 159,Beauty,,34.82,11.13,True,2025-01-25
+SKU-0160,Apparel Product 160,Apparel,,81.65,32.8,True,2025-05-01
+SKU-0161,Home Product 161,Home & Kitchen,,65.94,38.05,True,2025-03-26
+SKU-0162,Beauty Product 162,Beauty,,24.43,6.38,True,2024-05-23
+SKU-0163,Apparel Product 163,Apparel,,48.02,20.91,True,2024-05-17
+SKU-0164,Apparel Product 164,Apparel,,118.75,43.76,True,2024-09-12
+SKU-0165,Electronics Product 165,Electronics,,245.34,136.28,True,2024-10-04
+SKU-0166,Beauty Product 166,Beauty,,19.6,6.67,True,2025-01-20
+SKU-0167,Beauty Product 167,Beauty,,14.92,3.81,True,2024-08-09
+SKU-0168,Beauty Product 168,Beauty,,25.71,11.5,True,2024-11-20
+SKU-0169,Toys Product 169,Toys & Games,,83.03,39.73,True,2025-04-17
+SKU-0170,Electronics Product 170,Electronics,,421.38,261.94,True,2024-06-20
+SKU-0171,Sports Product 171,Sports & Outdoors,,216.01,123.4,True,2024-09-07
+SKU-0172,Electronics Product 172,Electronics,,279.74,148.47,True,2025-04-08
+SKU-0173,Home Product 173,Home & Kitchen,,144.72,73.62,True,2024-09-30
+SKU-0174,Electronics Product 174,Electronics,,333.57,170.96,True,2024-08-24
+SKU-0175,Apparel Product 175,Apparel,,30.6,12.0,True,2024-12-22
+SKU-0176,Beauty Product 176,Beauty,,29.5,7.77,True,2025-03-12
+SKU-0177,Home Product 177,Home & Kitchen,,76.34,31.43,True,2024-11-18
+SKU-0178,Beauty Product 178,Beauty,,48.2,13.87,True,2024-12-01
+SKU-0179,Sports Product 179,Sports & Outdoors,,149.71,88.27,True,2025-05-29
+SKU-0180,Toys Product 180,Toys & Games,,36.56,20.4,True,2024-11-03
+SKU-0181,Toys Product 181,Toys & Games,,11.23,6.16,True,2024-07-16
+SKU-0182,Electronics Product 182,Electronics,,357.15,223.93,True,2024-08-01
+SKU-0183,Beauty Product 183,Beauty,,56.55,15.81,True,2024-09-16
+SKU-0184,Home Product 184,Home & Kitchen,,132.74,57.47,False,2024-09-12
+SKU-0185,Electronics Product 185,Electronics,,293.24,145.39,True,2025-02-20
+SKU-0186,Apparel Product 186,Apparel,,25.34,9.46,True,2025-04-26
+SKU-0187,Beauty Product 187,Beauty,,59.5,26.23,True,2025-05-19
+SKU-0188,Home Product 188,Home & Kitchen,,36.46,17.62,True,2024-08-31
+SKU-0189,Electronics Product 189,Electronics,,99.4,55.48,True,2024-12-03
+SKU-0190,Home Product 190,Home & Kitchen,,165.36,94.01,True,2024-10-23
+SKU-0191,Apparel Product 191,Apparel,,85.02,27.22,True,2024-10-21
+SKU-0192,Beauty Product 192,Beauty,,17.0,6.15,True,2024-12-22
+SKU-0193,Home Product 193,Home & Kitchen,,173.62,77.8,True,2024-10-26
+SKU-0194,Electronics Product 194,Electronics,,188.49,109.96,True,2025-02-15
+SKU-0195,Home Product 195,Home & Kitchen,,61.71,27.53,True,2025-06-05
+SKU-0196,Beauty Product 196,Beauty,,23.65,7.97,True,2024-06-30
+SKU-0197,Toys Product 197,Toys & Games,,82.85,34.47,True,2025-01-21
+SKU-0198,Home Product 198,Home & Kitchen,,146.72,80.96,True,2025-03-11
+SKU-0199,Beauty Product 199,Beauty,,49.09,15.62,True,2025-04-07
+SKU-0200,Toys Product 200,Toys & Games,,61.71,31.6,False,2024-11-03
+SKU-0201,Home Product 201,Home & Kitchen,,34.08,13.63,True,2024-12-31
+SKU-0202,Electronics Product 202,Electronics,,81.17,46.44,True,2024-12-11
+SKU-0203,Toys Product 203,Toys & Games,,76.44,40.01,True,2024-10-13
+SKU-0204,Home Product 204,Home & Kitchen,,158.23,66.94,True,2024-10-20
+SKU-0205,Electronics Product 205,Electronics,,435.76,221.35,True,2024-06-11
+SKU-0206,Home Product 206,Home & Kitchen,,154.09,73.56,True,2025-05-01
+SKU-0207,Electronics Product 207,Electronics,,253.04,149.05,True,2024-07-07
+SKU-0208,Home Product 208,Home & Kitchen,,76.01,34.93,True,2024-12-08
+SKU-0209,Home Product 209,Home & Kitchen,,16.2,6.57,True,2024-09-02
+SKU-0210,Apparel Product 210,Apparel,,83.0,30.95,True,2024-10-22
+SKU-0211,Home Product 211,Home & Kitchen,,80.59,45.88,True,2025-05-28
+SKU-0212,Apparel Product 212,Apparel,,25.21,8.13,True,2025-04-08
+SKU-0213,Home Product 213,Home & Kitchen,,171.5,76.62,True,2024-09-13
+SKU-0214,Beauty Product 214,Beauty,,16.81,6.17,True,2025-04-27
+SKU-0215,Apparel Product 215,Apparel,,113.6,50.44,True,2024-06-28
+SKU-0216,Apparel Product 216,Apparel,,114.81,37.76,True,2025-04-27
+SKU-0217,Home Product 217,Home & Kitchen,,163.48,74.9,True,2025-05-16
+SKU-0218,Electronics Product 218,Electronics,,76.92,39.26,True,2024-10-27
+SKU-0219,Electronics Product 219,Electronics,,296.78,144.17,True,2025-05-22
+SKU-0220,Home Product 220,Home & Kitchen,,33.16,15.78,True,2025-05-12
+SKU-0221,Apparel Product 221,Apparel,,76.57,25.83,True,2025-02-17
+SKU-0222,Electronics Product 222,Electronics,,407.73,277.03,True,2025-04-03
+SKU-0223,Apparel Product 223,Apparel,,98.84,47.25,True,2025-06-03
+SKU-0224,Home Product 224,Home & Kitchen,,144.46,67.96,True,2025-06-08
+SKU-0225,Electronics Product 225,Electronics,,340.23,195.56,True,2024-05-31
+SKU-0226,Apparel Product 226,Apparel,,53.01,20.21,True,2024-10-28
+SKU-0227,Toys Product 227,Toys & Games,,13.47,5.49,True,2024-07-14
+SKU-0228,Apparel Product 228,Apparel,,116.22,56.7,True,2024-10-14
+SKU-0229,Apparel Product 229,Apparel,,26.34,9.42,True,2024-11-01
+SKU-0230,Electronics Product 230,Electronics,,283.53,189.08,True,2025-01-27
+SKU-0231,Apparel Product 231,Apparel,,89.78,38.05,True,2024-08-15
+SKU-0232,Apparel Product 232,Apparel,,78.57,37.73,True,2024-06-22
+SKU-0233,Beauty Product 233,Beauty,,58.03,19.71,True,2025-02-26
+SKU-0234,Sports Product 234,Sports & Outdoors,,101.59,46.17,True,2024-11-24
+SKU-0235,Electronics Product 235,Electronics,,206.37,112.88,True,2024-12-07
+SKU-0236,Beauty Product 236,Beauty,,35.03,15.12,True,2025-05-04
+SKU-0237,Electronics Product 237,Electronics,,338.99,175.48,True,2024-09-05
+SKU-0238,Toys Product 238,Toys & Games,,54.93,23.76,True,2024-11-18
+SKU-0239,Beauty Product 239,Beauty,,50.77,14.03,True,2024-06-12
+SKU-0240,Home Product 240,Home & Kitchen,,64.49,37.22,True,2024-09-30

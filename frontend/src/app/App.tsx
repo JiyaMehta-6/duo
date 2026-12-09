@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "./AuthProvider";
+import { WorkspaceProvider } from "./WorkspaceProvider";
 import { AppRoutes } from "./routes";
 
 function createQueryClient(): QueryClient {
@@ -14,7 +16,7 @@ function createQueryClient(): QueryClient {
   });
 }
 
-/** Application root: data layer + router. */
+/** Application root: data layer, session, workspaces, router. */
 export function App() {
   // Per-instance client: keeps tests isolated from each other's cache.
   const [queryClient] = useState(createQueryClient);
@@ -22,7 +24,11 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AppRoutes />
+        <AuthProvider>
+          <WorkspaceProvider>
+            <AppRoutes />
+          </WorkspaceProvider>
+        </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   );

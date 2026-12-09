@@ -16,6 +16,7 @@ from sqlalchemy import engine_from_config, pool
 # Make `backend/app` importable regardless of the current working directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import app.models  # noqa: F401,E402  (registers all tables on Base.metadata)
 from app.core.config import settings  # noqa: E402
 from app.db.base import Base  # noqa: E402
 

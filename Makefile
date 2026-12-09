@@ -12,12 +12,14 @@ ifneq ($(NODE_DIR),)
 NPM := $(NODE_DIR)/npm.cmd
 endif
 
-.PHONY: help install migrate test test-backend test-frontend lint format typecheck dev-backend dev-frontend clean
+.PHONY: help install migrate seed reset-demo test test-backend test-frontend lint format typecheck dev-backend dev-frontend clean
 
 help:
 	@echo "DUO make targets:"
 	@echo "  install         Install backend (uv) and frontend (npm) dependencies"
 	@echo "  migrate         Apply database migrations"
+	@echo "  seed            Seed demo data (if empty)"
+	@echo "  reset-demo      Wipe and regenerate synthetic demo data"
 	@echo "  test            Run backend + frontend test suites"
 	@echo "  test-backend    Run backend tests"
 	@echo "  test-frontend   Run frontend tests"
@@ -33,6 +35,12 @@ install:
 
 migrate:
 	$(UV) run alembic -c backend/alembic.ini upgrade head
+
+seed:
+	$(UV) run python -m scripts.seed
+
+reset-demo:
+	$(UV) run python -m scripts.seed --reset
 
 test: test-backend test-frontend
 
