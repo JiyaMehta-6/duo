@@ -158,3 +158,77 @@ the `AuthProvider` listens for to return the UI to the login screen.
   the app is not handling real personal data.
 - If the app ever embeds third-party widgets or serves multiple origins, move to `httpOnly`
   `SameSite=Strict` cookies and add CSRF protection.
+
+---
+
+## ADR-010 — File parsers on the Python standard library only
+
+**Context.** Phase 2 needs CSV and Excel ingestion. The usual choice is `pandas` +
+`openpyxl`, but every dependency added to the lock file is a supply-chain surface, a CI
+rebuild and a maintenance obligation for a portfolio project that must stay reproducible.
+
+**Decision.** Parse with the standard library alone: `csv` for delimited files (with
+sniffing of delimiter, encoding, BOM and NUL bytes), and `zipfile` + `xml.etree.iterparse`
+for the OOXML parts of `.xlsx` (workbook/sheet relationships, shared strings, cell types).
+`python-multipart` was already installed for FastAPI, so the upload endpoint added nothing
+either.
+
+**Consequences.**
+
+- `uv.lock` is unchanged by Phase 2; `uv sync --locked` in CI keeps working as-is.
+- Supported formats are honestly scoped: CSV/TSV/Excel now, live connections later
+  (ADR-004 already requires honest `ModulePending` states).
+- Excel support covers the workbook formats people actually export (`.xlsx`/`.xlsm` with
+  shared strings, inline strings and ISO dates). Legacy `.xls` (OLE2) is rejected with a
+  clear error rather than silently mis-parsed.
+
+---
+
+## ADR-011 — Ambiguous dates resolve day-first
+
+**Context.** `03/04/2026` is either 3 April (day-first) or 4 March (month-first), and a file
+that mixes both conventions cannot be resolved by a single layout at all.
+
+**Decision.** Date parsing inspects the column's sample before coercion. If every value is
+covered by one layout, that layout is locked for the whole column — including the two
+ambiguous cases, which resolve **day-first** when both readings parse (`01/02/2024`) and
+**month-first** when the data proves it (`12/25/2024`). If no single layout covers the
+sample (a genuinely mixed file), the full ordered list of formats is kept and each value is
+tried against all of them, so `2024-01-15` and `15/01/2024` in the same column both import.
+Values that no layout can parse become validation errors with the offending text quoted.
+
+**Consequences.**
+
+- Day-first matches the project's EU-leaning synthetic data (`14/03/2026` style) and is
+  deterministic: the same file always produces the same version.
+- Mixed but individually unambiguous files import without hand-editing; only truly
+  unparseable dates are rejected, per row.
+- The rules are pinned by `backend/tests/test_inference.py`
+  (`test_detect_date_format_picks_day_first_when_ambiguous`,
+  `test_detect_date_format_resolves_month_first_when_unambiguous`,
+  `test_detect_date_format_keeps_all_options_for_mixed_files`) so they cannot drift.
+
+---
+
+## ADR-012 — Quality weights favour validity
+
+**Context.** A single headline "quality score" is only meaningful if its weighting is
+written down. Equal weights would hide the difference between "values are wrong" and
+"values are missing".
+
+**Decision.** `score = 0.25·completeness + 0.35·validity + 0.20·uniqueness +
+0.20·consistency`, computed over the *imported* rows (rejected rows are reported separately
+and never dilute the score). Completeness and validity measure the data itself; uniqueness
+and consistency measure identity risk (duplicate identifiers, type/format disagreements)
+and therefore share the remaining weight equally.
+
+**Consequences.**
+
+- Invalid values cost more than missing ones: a file full of unparseable dates scores
+  lower than one with clean blanks.
+- The weights are returned inside every `QualityReport`, so the UI and tests read them from
+  the API instead of hard-coding them (`test_quality.py` asserts the exact weighting).
+- Scores are comparable across versions of the same dataset, which is what the version
+  history table shows; they are not comparable across kinds (a `custom` dataset without an
+  identifier reports `has_identifier: false` and scores `uniqueness = 1.0`, since there is
+  no identifier to duplicate).

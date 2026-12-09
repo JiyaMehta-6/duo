@@ -22,6 +22,10 @@ if TEST_DB.exists():
 os.environ["DUO_DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ["DUO_ENVIRONMENT"] = "test"
 os.environ["DUO_DEBUG"] = "false"
+# Data Studio writes uploads and dataset versions to disk; keep that out of the
+# developer's `data/` tree while tests run.
+os.environ["DUO_IMPORTS_DIR"] = str(Path(gettempdir()) / "duo_pytest_imports")
+os.environ["DUO_DATASETS_DIR"] = str(Path(gettempdir()) / "duo_pytest_datasets")
 
 
 @pytest.fixture(scope="session")

@@ -46,9 +46,29 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # Data Studio storage and limits. Defaults live under the repo's `data/`
+    # directory; tests point both at a temp directory so nothing is written
+    # into the developer's tree.
+    imports_dir: str = str(DATA_DIR / "imports")
+    datasets_dir: str = str(DATA_DIR / "generated" / "datasets")
+    max_upload_mb: int = 25
+    max_import_rows: int = 100_000
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def imports_path(self) -> Path:
+        return Path(self.imports_dir)
+
+    @property
+    def datasets_path(self) -> Path:
+        return Path(self.datasets_dir)
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
 
     @property
     def is_production(self) -> bool:

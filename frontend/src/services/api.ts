@@ -38,6 +38,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
   const token = getToken();
+  // FormData bodies must keep the browser-generated multipart boundary, so the
+  // JSON content type is only applied to explicit (stringified) bodies.
+  const isFormData = init?.body instanceof FormData;
 
   try {
     const response = await fetch(path, {
@@ -46,7 +49,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: {
         Accept: "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(init?.body && !isFormData ? { "Content-Type": "application/json" } : {}),
         ...(init?.headers ?? {}),
       },
     });
@@ -92,4 +95,7 @@ export const api = {
   patch: <T>(path: string, body: unknown): Promise<T> =>
     request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
   delete: <T>(path: string): Promise<T> => request<T>(path, { method: "DELETE" }),
+  /** Multipart upload: sends `FormData` without a JSON content type. */
+  upload: <T>(path: string, form: FormData): Promise<T> =>
+    request<T>(path, { method: "POST", body: form }),
 };

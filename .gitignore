@@ -19,6 +19,7 @@ dist/
 *.db
 *.sqlite3
 data/generated/
+data/imports/
 
 # --- Node ---
 node_modules/
