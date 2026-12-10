@@ -316,3 +316,48 @@ range immediately before. Rounding happens only at the API boundary, by unit: cu
   response always match the points in that same response.
 - Frontends and tests can assert exact values (see `test_analytics_api.py`'s hand-computed
   expectations) instead of tolerances.
+
+---
+
+## ADR-016 — Reports export as CSV from the API, never as XLSX
+
+**Context.** Phase 4 requires report export that reflects the active filters. Spreadsheet
+writers are third-party dependencies, and downloads without an external service must be
+served by the API we already have.
+
+**Decision.** `GET /{ws}/analytics/export` streams **CSV** (`text/csv` + attachment
+header) for `report=scorecard | pnl | series`, parameterised by the same
+`from/to/granularity/metric` filters the UI uses. The exporter reuses `build_scorecard`, the
+P&L builders and `EvaluationContext.run`, so exported numbers are byte-identical to the
+rendered ones. Unknown reports and a missing `metric` for `series` return 422 with an
+actionable message.
+
+**Consequences.**
+
+- Zero new dependencies; CSV opens in Excel/Sheets/Numbers.
+- One code path for "what the user sees" and "what the user downloads" — no second
+  reporting implementation can drift.
+- `.xlsx` export stays explicitly out of scope until a dependency policy change allows a
+  writer library.
+
+---
+
+## ADR-017 — B2B MRR waterfall from subscription windows
+
+**Context.** ADR-014 defers replaying `subscriptions.changes` history, but Phase 4 must show
+`beginning → new − churned → ending` MRR honestly, including churned revenue.
+
+**Decision.** Each non-trial subscription with a `started_on` is a window
+`(started_on, ended_on, mrr_amount)` at its stored `mrr_amount`. For a range:
+`beginning = Σ live at start`, `new = Σ started in range`, `churned = Σ ended in range`,
+`ending = Σ live at end`, `arr = ending × 12`. Trial subscriptions are excluded everywhere.
+
+**Consequences.**
+
+- The waterfall reconciles by construction (`beginning + new − churned = ending`) because
+  every window appears on exactly the rows it belongs to — asserted in
+  `test_business_api.py`.
+- Upgrade/downgrade deltas inside a subscription's life are not represented; when they
+  matter, replay `subscriptions.changes` and replace the window values (still open).
+- Ranked MRR concentration (`mrr-by-account`) uses the same live-at-end definition, so the
+  table's total equals the waterfall's `ending_mrr`.

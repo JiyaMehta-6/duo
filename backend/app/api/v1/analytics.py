@@ -14,10 +14,12 @@ an actionable message.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, WorkspaceContext, require_permission
 from app.models.base import utcnow
@@ -157,6 +159,40 @@ def _range_out(start: date, end: date) -> RangeOut:
     return RangeOut(**{"from": start.isoformat(), "to": end.isoformat()})
 
 
+def build_scorecard(
+    db: Session,
+    workspace_id: int,
+    metrics: Sequence[MetricDefinition],
+    start: date,
+    end: date,
+) -> list[ScorecardItemOut]:
+    """Totals for each metric vs the equal-length previous period.
+
+    Shared by the scorecard endpoint and the CSV export so both report
+    byte-identical numbers.
+    """
+    previous_start, previous_end = previous_range(start, end)
+    current = EvaluationContext(db, workspace_id, start, end, "day")
+    previous = EvaluationContext(db, workspace_id, previous_start, previous_end, "day")
+
+    items: list[ScorecardItemOut] = []
+    for metric in metrics:
+        now = current.run(metric.key).total
+        before = previous.run(metric.key).total
+        items.append(
+            ScorecardItemOut(
+                key=metric.key,
+                label=metric.label,
+                unit=metric.unit,
+                value=_round(now, metric.unit),
+                previous=_round(before, metric.unit),
+                change=_round(statistics.change(now, before), metric.unit),
+                change_pct=_round(statistics.growth_rate(now, before), "ratio"),
+            )
+        )
+    return items
+
+
 # --------------------------------------------------------------------------- #
 # Endpoints
 # --------------------------------------------------------------------------- #
@@ -291,24 +327,5 @@ def scorecard(
     unique: list[str] = list(dict.fromkeys(requested))
     metrics = [_metric_or_404(key, model) for key in unique]
 
-    previous_start, previous_end = previous_range(start, end)
-    current = EvaluationContext(db, ctx.workspace_id, start, end, "day")
-    previous = EvaluationContext(db, ctx.workspace_id, previous_start, previous_end, "day")
-
-    items: list[ScorecardItemOut] = []
-    for metric in metrics:
-        now = current.run(metric.key).total
-        before = previous.run(metric.key).total
-        items.append(
-            ScorecardItemOut(
-                key=metric.key,
-                label=metric.label,
-                unit=metric.unit,
-                value=_round(now, metric.unit),
-                previous=_round(before, metric.unit),
-                change=_round(statistics.change(now, before), metric.unit),
-                change_pct=_round(statistics.growth_rate(now, before), "ratio"),
-            )
-        )
-
+    items = build_scorecard(db, ctx.workspace_id, metrics, start, end)
     return ScorecardOut(range=_range_out(start, end), items=items)

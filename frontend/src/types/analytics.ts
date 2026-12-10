@@ -84,3 +84,36 @@ export interface Scorecard {
   range: DateRange;
   items: ScorecardItem[];
 }
+
+/** One P&L / MRR-waterfall line with its previous-period comparison. */
+export interface PnlRow {
+  key: string;
+  label: string;
+  unit: MetricUnit;
+  value: number | null;
+  previous: number | null;
+  change: number | null;
+  change_pct: number | null;
+}
+
+export interface Pnl {
+  business_model: BusinessModel;
+  range: DateRange;
+  rows: PnlRow[];
+}
+
+/** One row of a ranked contribution report (product, account, …). */
+export interface RankedItem {
+  key: string;
+  label: string;
+  value: number;
+  share: number;
+}
+
+export interface RankedReport {
+  range: DateRange;
+  total: number;
+  items: RankedItem[];
+}
+
+export type ExportReport = "scorecard" | "pnl" | "series";

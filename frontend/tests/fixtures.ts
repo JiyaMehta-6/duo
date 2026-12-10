@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { setToken } from "../src/services/api";
 import type { DatabaseHealthResponse, HealthResponse } from "../src/types/health";
 import type { BusinessProfile, Member, User, WorkspaceWithRole } from "../src/types/auth";
-import type { Scorecard } from "../src/types/analytics";
+import type { MetricSeries, Pnl, RankedReport, Scorecard } from "../src/types/analytics";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -131,6 +131,235 @@ export const scorecardFixture: Scorecard = {
   ],
 };
 
+/** Revenue trend + channel breakdown for workspace 1 (one fixture serves
+ * both requests: they share a path and differ only by query string). */
+export const trendFixture: MetricSeries = {
+  metric: {
+    key: "revenue",
+    label: "Revenue",
+    description: "Net revenue from paid orders in the period, excluding tax.",
+    formula: "Σ (total − tax) over orders with status 'paid'",
+    unit: "currency",
+    category: "revenue",
+    kind: "flow",
+  },
+  range: { from: "2026-12-08", to: "2026-12-10" },
+  granularity: "day",
+  points: [
+    { period: "2026-12-08", value: 400 },
+    { period: "2026-12-09", value: 500 },
+    { period: "2026-12-10", value: 384.5 },
+  ],
+  total: 1284.5,
+  stats: { count: 3, min: 384.5, max: 500, mean: 428.17, median: 400, p90: 484.5, stddev: 51.06 },
+  comparison: { previous_total: 1100.25, change: 184.25, change_pct: 0.1675 },
+  breakdown: [
+    { key: "web", value: 700 },
+    { key: "email", value: 384.5 },
+    { key: "social", value: 200 },
+  ],
+  moving_average: null,
+};
+
+/** B2C profit & loss statement for workspace 1. */
+export const pnlFixture: Pnl = {
+  business_model: "b2c",
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  rows: [
+    {
+      key: "revenue",
+      label: "Revenue",
+      unit: "currency",
+      value: 1284.5,
+      previous: 1100.25,
+      change: 184.25,
+      change_pct: 0.1675,
+    },
+    {
+      key: "cogs",
+      label: "Cost of goods sold",
+      unit: "currency",
+      value: 462.4,
+      previous: 400,
+      change: 62.4,
+      change_pct: 0.156,
+    },
+    {
+      key: "gross_margin",
+      label: "Gross margin",
+      unit: "currency",
+      value: 822.1,
+      previous: 700.25,
+      change: 121.85,
+      change_pct: 0.174,
+    },
+    {
+      key: "margin_rate",
+      label: "Margin rate",
+      unit: "ratio",
+      value: 0.64,
+      previous: 0.6363,
+      change: 0.0037,
+      change_pct: 0.0058,
+    },
+    {
+      key: "refunds",
+      label: "Refunds",
+      unit: "currency",
+      value: 60,
+      previous: 45.5,
+      change: 14.5,
+      change_pct: 0.3187,
+    },
+    {
+      key: "net_revenue",
+      label: "Net revenue",
+      unit: "currency",
+      value: 1224.5,
+      previous: 1054.75,
+      change: 169.75,
+      change_pct: 0.1609,
+    },
+  ],
+};
+
+/** Top products by revenue for workspace 1. */
+export const productReportFixture: RankedReport = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  total: 640,
+  items: [
+    { key: "SKU-1", label: "Widget", value: 320, share: 0.5 },
+    { key: "SKU-2", label: "Gadget", value: 192, share: 0.3 },
+    { key: "SKU-3", label: "Doohickey", value: 128, share: 0.2 },
+  ],
+};
+
+/** B2B MRR waterfall for workspace 2 (used by the B2B overrides). */
+export const b2bPnlFixture: Pnl = {
+  business_model: "b2b",
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  rows: [
+    {
+      key: "beginning_mrr",
+      label: "Beginning MRR",
+      unit: "currency",
+      value: 4200,
+      previous: 4000,
+      change: 200,
+      change_pct: 0.05,
+    },
+    {
+      key: "new_mrr",
+      label: "New MRR",
+      unit: "currency",
+      value: 800,
+      previous: 600,
+      change: 200,
+      change_pct: 0.3333,
+    },
+    {
+      key: "churned_mrr",
+      label: "Churned MRR",
+      unit: "currency",
+      value: 500,
+      previous: 400,
+      change: 100,
+      change_pct: 0.25,
+    },
+    {
+      key: "net_new_mrr",
+      label: "Net new MRR",
+      unit: "currency",
+      value: 300,
+      previous: 200,
+      change: 100,
+      change_pct: 0.5,
+    },
+    {
+      key: "ending_mrr",
+      label: "Ending MRR",
+      unit: "currency",
+      value: 4500,
+      previous: 4200,
+      change: 300,
+      change_pct: 0.0714,
+    },
+    {
+      key: "arr",
+      label: "ARR (ending)",
+      unit: "currency",
+      value: 54000,
+      previous: 50400,
+      change: 3600,
+      change_pct: 0.0714,
+    },
+  ],
+};
+
+export const b2bTrendFixture: MetricSeries = {
+  ...trendFixture,
+  metric: { ...trendFixture.metric, key: "mrr", label: "MRR", kind: "stock" },
+  total: 4500,
+  breakdown: [
+    { key: "mid", value: 2500 },
+    { key: "smb", value: 2000 },
+  ],
+};
+
+export const b2bScorecardFixture: Scorecard = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  items: [
+    {
+      key: "mrr",
+      label: "MRR",
+      unit: "currency",
+      value: 4500,
+      previous: 4200,
+      change: 300,
+      change_pct: 0.0714,
+    },
+    {
+      key: "arr",
+      label: "ARR",
+      unit: "currency",
+      value: 54000,
+      previous: 50400,
+      change: 3600,
+      change_pct: 0.0714,
+    },
+    {
+      key: "new_accounts",
+      label: "New accounts",
+      unit: "count",
+      value: 4,
+      previous: 3,
+      change: 1,
+      change_pct: 0.3333,
+    },
+    {
+      key: "churn_rate",
+      label: "Account churn rate",
+      unit: "ratio",
+      value: 0.05,
+      previous: 0.04,
+      change: 0.01,
+      change_pct: 0.25,
+    },
+  ],
+};
+
+/** MRR concentration for workspace 2. */
+export const mrrAccountFixture: RankedReport = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  total: 4500,
+  items: [
+    { key: "Acme GmbH", label: "Acme GmbH", value: 1500, share: 0.3333 },
+    { key: "Globex Inc", label: "Globex Inc", value: 1200, share: 0.2667 },
+    { key: "Initech", label: "Initech", value: 900, share: 0.2 },
+    { key: "Umbrella", label: "Umbrella", value: 900, share: 0.2 },
+  ],
+};
+
 type Route = { status?: number; body: unknown };
 
 /**
@@ -182,6 +411,10 @@ export function authenticatedRoutes(): Record<string, Route> {
     "/api/v1/workspaces": { body: workspacesFixture },
     // Overview's KPI strip; workspace 1 is the default (B2C) selection.
     "/api/v1/workspaces/1/scorecard": { body: scorecardFixture },
+    // Business Intelligence reads for the default workspace.
+    "/api/v1/workspaces/1/pnl": { body: pnlFixture },
+    "/api/v1/workspaces/1/revenue-by-product": { body: productReportFixture },
+    "/api/v1/workspaces/1/metrics/revenue/series": { body: trendFixture },
   };
 }
 

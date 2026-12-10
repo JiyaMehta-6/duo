@@ -34,7 +34,7 @@ export function clearToken(): void {
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, asText = false): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
   const token = getToken();
@@ -73,6 +73,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (response.status === 204) {
       return undefined as T;
     }
+    // CSV exports (and any other non-JSON payload) are returned verbatim.
+    if (asText) {
+      return (await response.text()) as T;
+    }
     return (await response.json()) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -98,4 +102,6 @@ export const api = {
   /** Multipart upload: sends `FormData` without a JSON content type. */
   upload: <T>(path: string, form: FormData): Promise<T> =>
     request<T>(path, { method: "POST", body: form }),
+  /** Raw body (CSV export downloads). */
+  text: (path: string): Promise<string> => request<string>(path, undefined, true),
 };

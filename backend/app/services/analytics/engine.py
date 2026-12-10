@@ -450,6 +450,23 @@ def _compute_refunds(ctx: EvaluationContext, dim: str | None) -> ComputedMetric:
     )
 
 
+def _compute_cogs(ctx: EvaluationContext, dim: str | None) -> ComputedMetric:
+    return _order_flow(
+        ctx,
+        dim,
+        statuses=(TransactionStatus.PAID,),
+        agg=func.sum(Transaction.cost_total),
+    )
+
+
+def _compute_net_revenue(ctx: EvaluationContext, dim: str | None) -> ComputedMetric:
+    return _combine(
+        ctx.run("revenue", dim),
+        ctx.run("refunds", dim),
+        lambda revenue, refunds: (revenue or 0.0) - (refunds or 0.0),
+    )
+
+
 def _compute_gross_margin(ctx: EvaluationContext, dim: str | None) -> ComputedMetric:
     return _order_flow(
         ctx,
@@ -771,10 +788,12 @@ COMPUTE: dict[str, Computer] = {
     "revenue": _compute_revenue,
     "orders": _compute_orders,
     "aov": _compute_aov,
+    "cogs": _compute_cogs,
     "gross_margin": _compute_gross_margin,
     "margin_rate": _compute_margin_rate,
     "refunds": _compute_refunds,
     "refund_rate": _compute_refund_rate,
+    "net_revenue": _compute_net_revenue,
     "units_sold": _compute_units_sold,
     "active_customers": _compute_active_customers,
     "new_customers": _compute_new_customers,

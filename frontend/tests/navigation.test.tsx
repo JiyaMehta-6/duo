@@ -30,11 +30,12 @@ describe("navigation", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(await screen.findByRole("link", { name: "Business Intelligence" }));
+    // Business Intelligence ships in Phase 4; the next module is still pending.
+    await user.click(await screen.findByRole("link", { name: "Customer Intelligence" }));
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Business Intelligence is scheduled for Phase 4/),
+        screen.getByText(/Customer Intelligence is scheduled for Phase 5/),
       ).toBeInTheDocument();
     });
     expect(screen.getByTestId("module-pending")).toBeInTheDocument();

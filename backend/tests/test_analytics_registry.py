@@ -81,6 +81,7 @@ def test_derived_metrics_are_the_composed_ones() -> None:
         "aov",
         "margin_rate",
         "refund_rate",
+        "net_revenue",
         "net_new_accounts",
         "churn_rate",
     }

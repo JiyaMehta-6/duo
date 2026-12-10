@@ -64,6 +64,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     // State is only touched after an await, so no cascading render is caused
     // by the effect body itself (react-hooks/set-state-in-effect).
     async function sync() {
+      if (authStatus === "loading") {
+        // Not authenticated *yet*: keep the stored selection so a reload
+        // restores the workspace the user was last looking at.
+        return;
+      }
       if (authStatus !== "authenticated") {
         setWorkspaces([]);
         setCurrentId(null);
