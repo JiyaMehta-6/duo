@@ -361,3 +361,46 @@ actionable message.
   matter, replay `subscriptions.changes` and replace the window values (still open).
 - Ranked MRR concentration (`mrr-by-account`) uses the same live-at-end definition, so the
   table's total equals the waterfall's `ending_mrr`.
+
+---
+
+## ADR-018 — RFM scores are min–max normalised within the range, and say so
+
+**Context.** RFM needs 1–5 scores, but quintiles need a population: with a handful of
+buyers (or a single one) rank-based quintiles collapse, and fixed absolute thresholds
+pretend one scale fits every business.
+
+**Decision.** Each dimension (recency in days, frequency, monetary) is min–max
+normalised across the buyers **in the selected range** to 1–5:
+`1 + floor(4 × ratio)` with recency inverted (fewer days = better); a flat distribution
+scores the midpoint 3. The raw `recency_days` / `frequency` / `monetary` values are
+returned next to the scores, and segment labels are derived from the scores by documented
+first-match rules (`champions → loyal → new → at_risk → hibernating`).
+
+**Consequences.**
+
+- One buyer, or twenty buyers with identical counts, still get sane scores (3,3,3)
+  instead of a fake 5.
+- Scores are *relative to the range*: the same customer can be a champion in a slow month
+  and merely loyal in a busy one — which is what quintile-style RFM means anyway.
+- The raw columns in the response keep every label auditable, so nothing is hidden behind
+  a segment name.
+
+---
+
+## ADR-019 — Historical value only: CLV is a ratio, CAC is an honest null
+
+**Context.** Phase 5 promises "customer lifetime value and acquisition cost". Predictive
+CLV belongs to Phase 8 (forecasting), and DUO has no marketing-spend table to divide by.
+
+**Decision.** `customer-value` returns **historical** facts: `revenue_per_customer`
+(= revenue ÷ paying customers in the range, labelled the CLV proxy), repeat rate,
+orders-per-customer and mean lifespan. `cac` is always `null` with a `note` explaining
+that no spend data exists; the UI renders "Not tracked" with that reason.
+
+**Consequences.**
+
+- No fabricated unit economics: a missing input produces an explicit gap, never a
+  plausible-looking number (consistent with ADR-004's honest states).
+- When spend data is imported later, `cac` fills in without changing the contract.
+- Phase 8 can add `predicted_clv` beside the historical value without touching it.

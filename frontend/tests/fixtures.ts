@@ -3,6 +3,12 @@ import { setToken } from "../src/services/api";
 import type { DatabaseHealthResponse, HealthResponse } from "../src/types/health";
 import type { BusinessProfile, Member, User, WorkspaceWithRole } from "../src/types/auth";
 import type { MetricSeries, Pnl, RankedReport, Scorecard } from "../src/types/analytics";
+import type {
+  AccountHealthReport,
+  CohortReport,
+  CustomerValue,
+  RfmReport,
+} from "../src/types/customers";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -362,6 +368,127 @@ export const mrrAccountFixture: RankedReport = {
 
 type Route = { status?: number; body: unknown };
 
+/** Customer value stats for workspace 1 (B2C). */
+export const customerValueFixture: CustomerValue = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  paying_customers: 3,
+  new_customers: 1,
+  orders: 7,
+  revenue: 640,
+  revenue_per_customer: 213.33,
+  avg_orders_per_customer: 2.3333,
+  repeat_rate: 0.6667,
+  avg_lifespan_days: 12.5,
+  cac: null,
+  note: "CAC is not computed: DUO stores no marketing spend, so there is nothing to divide by.",
+};
+
+/** RFM buyers and segments for workspace 1. */
+export const rfmFixture: RfmReport = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  total_buyers: 3,
+  customers: [
+    {
+      id: 1,
+      label: "alice@example.com",
+      recency_days: 2,
+      frequency: 5,
+      monetary: 320,
+      r: 5,
+      f: 5,
+      m: 5,
+      segment: "champions",
+    },
+    {
+      id: 2,
+      label: "carol@example.com",
+      recency_days: 40,
+      frequency: 3,
+      monetary: 180,
+      r: 3,
+      f: 4,
+      m: 3,
+      segment: "loyal",
+    },
+    {
+      id: 3,
+      label: "bob@example.com",
+      recency_days: 95,
+      frequency: 1,
+      monetary: 40,
+      r: 1,
+      f: 1,
+      m: 1,
+      segment: "hibernating",
+    },
+  ],
+  segments: [
+    { key: "champions", label: "Champions", customers: 1, share: 0.3333 },
+    { key: "loyal", label: "Loyal", customers: 1, share: 0.3333 },
+    { key: "hibernating", label: "Hibernating", customers: 1, share: 0.3333 },
+  ],
+};
+
+/** Cohort retention for workspace 1 (December cohort decays to 50%). */
+export const cohortFixture: CohortReport = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  cohorts: [
+    {
+      cohort: "2025-12",
+      size: 2,
+      periods: [
+        { offset: 0, active: 2, retention: 1.0 },
+        { offset: 1, active: 1, retention: 0.5 },
+      ],
+    },
+    { cohort: "2026-01", size: 1, periods: [{ offset: 0, active: 1, retention: 1.0 }] },
+  ],
+};
+
+/** Account health for workspace 2 (B2B). */
+export const accountHealthFixture: AccountHealthReport = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  total_mrr: 700,
+  accounts: [
+    {
+      id: 1,
+      name: "Acme GmbH",
+      segment: "mid",
+      status: "active",
+      health: "active",
+      mrr: 500,
+      seats: 3,
+      tenure_days: 45,
+      renewal_on: null,
+      flags: [],
+    },
+    {
+      id: 3,
+      name: "Renewer Co",
+      segment: "mid",
+      status: "active",
+      health: "renewal_due",
+      mrr: 200,
+      seats: 2,
+      tenure_days: 192,
+      renewal_on: "2026-12-31",
+      flags: ["renewal_due"],
+    },
+    {
+      id: 2,
+      name: "Globex Inc",
+      segment: "smb",
+      status: "churned",
+      health: "churned",
+      mrr: 0,
+      seats: 0,
+      tenure_days: 4,
+      renewal_on: null,
+      flags: [],
+    },
+  ],
+};
+
 /**
  * Stub `fetch` with URL-based responses for the endpoints DUO uses.
  *
@@ -415,6 +542,10 @@ export function authenticatedRoutes(): Record<string, Route> {
     "/api/v1/workspaces/1/pnl": { body: pnlFixture },
     "/api/v1/workspaces/1/revenue-by-product": { body: productReportFixture },
     "/api/v1/workspaces/1/metrics/revenue/series": { body: trendFixture },
+    // Customer Intelligence reads for the default workspace.
+    "/api/v1/workspaces/1/customer-value": { body: customerValueFixture },
+    "/api/v1/workspaces/1/rfm": { body: rfmFixture },
+    "/api/v1/workspaces/1/cohorts": { body: cohortFixture },
   };
 }
 

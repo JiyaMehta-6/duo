@@ -14,6 +14,17 @@ from app.schemas.analytics import (
 )
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 from app.schemas.business import PnlOut, PnlRowOut, RankedItemOut, RankedReportOut
+from app.schemas.customers import (
+    AccountHealthListOut,
+    AccountHealthOut,
+    CohortCellOut,
+    CohortOut,
+    CohortRowOut,
+    CustomerValueOut,
+    RfmCustomerOut,
+    RfmOut,
+    RfmSegmentOut,
+)
 from app.schemas.data_studio import (
     CommitRequest,
     CommitResultOut,
@@ -40,12 +51,18 @@ from app.schemas.workspace import (
 )
 
 __all__ = [
+    "AccountHealthListOut",
+    "AccountHealthOut",
     "BreakdownItemOut",
     "BusinessProfileOut",
     "BusinessProfileUpdate",
     "CommitRequest",
     "CommitResultOut",
+    "CohortCellOut",
+    "CohortOut",
+    "CohortRowOut",
     "ComparisonOut",
+    "CustomerValueOut",
     "DatasetCreateOut",
     "DatasetDetailOut",
     "DatasetKindInfoOut",
@@ -66,6 +83,9 @@ __all__ = [
     "RankedReportOut",
     "RangeOut",
     "RegisterRequest",
+    "RfmCustomerOut",
+    "RfmOut",
+    "RfmSegmentOut",
     "ScorecardItemOut",
     "ScorecardOut",
     "SeriesOut",

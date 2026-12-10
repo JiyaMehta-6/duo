@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import analytics, auth, business, data_studio, health, workspaces
+from app.api.v1 import analytics, auth, business, customers, data_studio, health, workspaces
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -11,5 +11,6 @@ api_router.include_router(workspaces.router)
 api_router.include_router(data_studio.router)
 api_router.include_router(analytics.router)
 api_router.include_router(business.router)
+api_router.include_router(customers.router)
 
 __all__ = ["api_router"]
