@@ -3,10 +3,11 @@ import { PageHeader } from "../../components/common/PageHeader";
 import { ErrorState, LoadingState } from "../../components/common/states";
 import { useDatabaseHealth, useHealth } from "../../hooks/useHealth";
 import { NAV_ITEMS } from "../../app/navigation";
+import { KeyMetrics } from "./KeyMetrics";
 
 /**
- * Overview: Phase 0 delivers only what is genuinely available - live system
- * status read from the backend. Business dashboards arrive with Phase 4.
+ * Overview: the KPI scorecard computed by the shared analytics engine for the
+ * current workspace and global date range, plus live platform status.
  */
 export function OverviewPage() {
   const health = useHealth();
@@ -16,10 +17,12 @@ export function OverviewPage() {
     <div>
       <PageHeader
         title="Overview"
-        description="DUO platform status. Business, customer, product and predictive dashboards are delivered by later phases and will appear here."
+        description="Key metrics for this workspace over the selected date range, plus live platform status. Module dashboards arrive with later phases."
       />
 
-      <section aria-label="System status" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <KeyMetrics />
+
+      <section aria-label="System status" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatusCard
           icon={<Server className="h-4 w-4 text-accent-600" />}
           title="API service"

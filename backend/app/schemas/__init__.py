@@ -1,5 +1,17 @@
 """Pydantic schemas (API contracts)."""
 
+from app.schemas.analytics import (
+    BreakdownItemOut,
+    ComparisonOut,
+    MetricCatalogOut,
+    MetricInfoOut,
+    PointOut,
+    RangeOut,
+    ScorecardItemOut,
+    ScorecardOut,
+    SeriesOut,
+    StatsOut,
+)
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 from app.schemas.data_studio import (
     CommitRequest,
@@ -27,10 +39,12 @@ from app.schemas.workspace import (
 )
 
 __all__ = [
+    "BreakdownItemOut",
     "BusinessProfileOut",
     "BusinessProfileUpdate",
     "CommitRequest",
     "CommitResultOut",
+    "ComparisonOut",
     "DatasetCreateOut",
     "DatasetDetailOut",
     "DatasetKindInfoOut",
@@ -41,8 +55,16 @@ __all__ = [
     "MemberAdd",
     "MemberOut",
     "MemberUpdate",
+    "MetricCatalogOut",
+    "MetricInfoOut",
+    "PointOut",
     "PreviewOut",
+    "RangeOut",
     "RegisterRequest",
+    "ScorecardItemOut",
+    "ScorecardOut",
+    "SeriesOut",
+    "StatsOut",
     "TokenResponse",
     "UserOut",
     "VersionDetailOut",

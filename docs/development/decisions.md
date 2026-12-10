@@ -232,3 +232,87 @@ and therefore share the remaining weight equally.
   history table shows; they are not comparable across kinds (a `custom` dataset without an
   identifier reports `has_identifier: false` and scores `uniqueness = 1.0`, since there is
   no identifier to duplicate).
+
+---
+
+## ADR-013 — The metric registry is the single source of truth for KPIs
+
+**Context.** A "KPI" can be defined in a SQL query, a backend schema, a frontend
+component and a dashboard panel — four places to disagree. Phase 3 is the moment to pick
+one.
+
+**Decision.** Every metric is a `MetricDefinition` in
+`backend/app/services/analytics/registry.py`: key, label, description, documented formula,
+unit (`currency`/`ratio`/`count`), category, kind, the business models it applies to and
+the dimensions it can be broken down by. The API's catalog and scorecard endpoints serve
+this metadata; the engine must expose **exactly one computer per registered key** (a test
+asserts set equality in both directions); `DEFAULT_SCORECARD` (each model's Overview
+strip) lives there too. The frontend formats values by `unit` and never hard-codes a KPI
+list, label or formula.
+
+**Consequences.**
+
+- Adding a metric = one registry entry + one engine function + tests; anything less fails
+  `test_every_registered_metric_has_exactly_one_computer`.
+- A metric that does not belong to the workspace's business model is a **404** (ADR-006
+  style: it does not exist *for this caller*), so a B2C UI can never render `mrr`.
+- Docs cannot drift from behaviour: `formula` and `description` are rendered directly in
+  the UI, and the phase docs quote the same registry.
+
+---
+
+## ADR-014 — Flow, stock and derived metrics (and what a breakdown means)
+
+**Context.** "Revenue in January" and "MRR on 31 January" are different *kinds* of
+quantity: one accumulates over a period, the other is a snapshot. Mixing them silently
+produces charts that are wrong in ways nobody can see.
+
+**Decision.** Every metric declares a `kind`:
+
+- **flow** — summed in SQL per UTC day, folded to week/month buckets in Python
+  (`revenue`, `orders`, `new_accounts`, …).
+- **stock** — rows fetched once, evaluated in Python *as of each bucket end* (`mrr`,
+  `seats`, `customers_total`); the range total is as of the range end.
+- **derived** — composed from other metrics through the memoised evaluation context
+  (`aov = revenue ÷ orders`, `arr = mrr × 12`, `churn_rate`, `net_new_accounts`, …).
+
+Distinct metrics union `(day, entity)` pairs in Python so repeats never inflate counts.
+Breakdown dimensions are declared per model — B2C: `channel`, `country`, `acquisition`;
+B2B: `segment`, `country`, `plan` — and a `category` dimension is deliberately deferred
+(order-level vs line-level allocation is ambiguous; decide before Phase 6). `churn_rate`
+divides churned accounts by the accounts **at risk during** the same bucket (same rows on
+both sides), so it can never exceed 100%. MRR uses the stored `mrr_amount` of currently
+live subscriptions; replaying the `changes` history is deferred to Phase 4.
+
+**Consequences.**
+
+- A metric's value is identical whether it arrives as a series, a scorecard cell or a
+  later dashboard panel — one engine, one answer.
+- `null` always means "undefined" (no denominator, no at-risk base), never `0`; the UI
+  renders `—`.
+- The kind is exposed in the catalog (`kind` field), so dashboards can choose sensible
+  defaults (stock metrics are not summed across buckets).
+
+---
+
+## ADR-015 — Calendar buckets, guard rails and rounding at the boundary
+
+**Context.** Series need consistent period labels across SQLite and PostgreSQL, and
+unbounded ranges can ask for a million points.
+
+**Decision.** Queries group by `func.date()` (UTC day); day keys are folded to ISO weeks
+(Monday-start, `2026-W02`) and `YYYY-MM` months in Python, so bucket boundaries come from
+one implementation, not per-dialect SQL. Ranges are inclusive `[from, to]`, buckets
+half-open; a missing period is an explicit `0` for flows. Defaults: last 90 days; hard
+limits `MAX_POINTS = 400` and `MAX_RANGE_DAYS = 1830`, both rejected with **422** and an
+actionable message *before* any query runs; the comparison period is the equal-length
+range immediately before. Rounding happens only at the API boundary, by unit: currency
+2 dp, ratio 4 dp, counts whole.
+
+**Consequences.**
+
+- The same range always produces the same labels and values on any supported database.
+- Statistics (`describe`, percentiles) run on the returned points, so the numbers in a
+  response always match the points in that same response.
+- Frontends and tests can assert exact values (see `test_analytics_api.py`'s hand-computed
+  expectations) instead of tolerances.

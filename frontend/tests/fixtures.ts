@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import { setToken } from "../src/services/api";
 import type { DatabaseHealthResponse, HealthResponse } from "../src/types/health";
 import type { BusinessProfile, Member, User, WorkspaceWithRole } from "../src/types/auth";
+import type { Scorecard } from "../src/types/analytics";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -87,6 +88,49 @@ export const profileFixture: BusinessProfile = {
   config: { target_repeat_rate: 0.35 },
 };
 
+/** Default B2C scorecard for workspace 1 (matches the backend's defaults). */
+export const scorecardFixture: Scorecard = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  items: [
+    {
+      key: "revenue",
+      label: "Revenue",
+      unit: "currency",
+      value: 1284.5,
+      previous: 1100.25,
+      change: 184.25,
+      change_pct: 0.1675,
+    },
+    {
+      key: "orders",
+      label: "Orders",
+      unit: "count",
+      value: 42,
+      previous: 40,
+      change: 2,
+      change_pct: 0.05,
+    },
+    {
+      key: "aov",
+      label: "Average order value",
+      unit: "currency",
+      value: 30.58,
+      previous: 27.51,
+      change: 3.07,
+      change_pct: 0.1116,
+    },
+    {
+      key: "active_customers",
+      label: "Active customers",
+      unit: "count",
+      value: 31,
+      previous: null,
+      change: null,
+      change_pct: null,
+    },
+  ],
+};
+
 type Route = { status?: number; body: unknown };
 
 /**
@@ -99,16 +143,19 @@ export function stubFetch(routes: Record<string, Route>): ReturnType<typeof vi.f
   const mock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const method = (init?.method ?? "GET").toUpperCase();
+    // Analytics endpoints carry query strings (?from=…&to=…); match on the
+    // path only so route keys stay stable regardless of parameters.
+    const pathOnly = url.split("?")[0];
 
     const entries = Object.entries(routes);
     const match =
       entries.find(([key]) => {
         const [verb, path] = key.includes(" ") ? key.split(" ") : ["", key];
-        return verb === method && url.endsWith(path);
+        return verb === method && pathOnly.endsWith(path);
       }) ??
       entries.find(([key]) => {
         const [verb, path] = key.includes(" ") ? key.split(" ") : ["", key];
-        return verb === "" && url.endsWith(path);
+        return verb === "" && pathOnly.endsWith(path);
       });
 
     if (!match) {
@@ -133,6 +180,8 @@ export function authenticatedRoutes(): Record<string, Route> {
     "/api/v1/health/db": { body: dbHealthFixture },
     "/api/v1/auth/me": { body: userFixture },
     "/api/v1/workspaces": { body: workspacesFixture },
+    // Overview's KPI strip; workspace 1 is the default (B2C) selection.
+    "/api/v1/workspaces/1/scorecard": { body: scorecardFixture },
   };
 }
 

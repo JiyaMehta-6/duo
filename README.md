@@ -34,14 +34,18 @@ reporting, CLV prediction and retention recommendations **without being calculat
 | 07 | Decision Intelligence | Evidence-backed recommendations | ⏳ Phase 10 |
 | 08 | Data Studio | Import, validate, map, version datasets | ✅ Phase 2 |
 
-**Current status: Phase 2 (Data Studio: ingestion, validation, versioned datasets) complete.**
+**Current status: Phase 3 (shared analytics engine: metric registry, series, scorecards)
+complete.**
 Phase 1 delivered the full 33-table schema, JWT authentication with bcrypt password hashing,
 B2B/B2C workspace isolation with four-level RBAC, audit logging, and a deterministic synthetic
 dataset (≈70k rows + sample CSVs) reproducible with `make seed`. Phase 2 adds real CSV/Excel
 ingestion built **entirely on the Python standard library**: column profiling, suggested
 mapping, row-by-row validation with a weighted quality score, immutable dataset versions with
-preview and history. Modules are delivered phase by phase; unimplemented modules display an
-honest "scheduled for Phase N" state — **never fake charts or hardcoded metrics**.
+preview and history. Phase 3 adds the shared analytics engine: 19 registered metrics
+(11 B2C, 8 B2B), calendar-bucketed time series with comparisons and breakdowns, scorecards,
+statistics, and the global date-range selector on the Overview. Modules are delivered phase
+by phase; unimplemented modules display an honest "scheduled for Phase N" state — **never
+fake charts or hardcoded metrics**.
 
 ---
 
@@ -75,7 +79,8 @@ flowchart TB
 ```
 
 Every analytical module reads through the **same metric registry and data layer** — one
-formula per KPI, documented in `docs/analytics/`.
+formula per KPI, defined in `backend/app/services/analytics/registry.py`, served by the
+metrics API and summarised in `docs/development/phase-3.md` (ADR-013).
 
 ---
 
@@ -192,7 +197,7 @@ Phase-by-phase delivery (see `docs/development/`):
 0. ✅ Foundation — app shell, health endpoints, migrations, lint/type/test, CI
 1. ✅ Database schema, authentication, B2B/B2C workspaces, RBAC, synthetic seed data
 2. ✅ Data Studio (CSV/Excel import, validation, mapping, quality reports, versions)
-3. Shared analytics engine (metric registry, aggregations, statistics)
+3. ✅ Shared analytics engine (metric registry, aggregations, statistics)
 4–8. Business / Customer / Product / Market / Predictive intelligence
 9. Product Management Studio (RICE, roadmap, experiments)
 10. Decision Intelligence (recommendation engine + outcome tracking)
@@ -208,9 +213,9 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 - Modules 01–07 are scheduled and clearly labelled as pending in the UI — no placeholder
   charts or hardcoded metrics exist anywhere (ADR-004).
 - Data Studio ingests CSV/TSV/Excel (`.xlsx`/`.xlsm`) only; legacy `.xls` and live database
-  or API sources are honestly rejected or reserved for later phases (ADR-010). The shared
-  analytics engine (metric registry, aggregations) arrives in Phase 3 — Data Studio stores
-  and scores data but computes no KPI yet.
+  or API sources are honestly rejected or reserved for later phases (ADR-010). Data Studio
+  stores and scores data but computes no KPI itself — every KPI comes from the shared
+  analytics engine (Phase 3, ADR-013).
 - **Docker is intentionally not used** — the project runs directly with `uv` + `npm` by
   design decision (ADR-002).
 - Auth tokens are kept in `localStorage` (ADR-009); fine for this threat model, would move to
@@ -224,8 +229,8 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 ## Testing
 
 ```bash
-uv run pytest     # 139 backend tests
-cd frontend && npm run test   # 31 frontend tests
+uv run pytest     # 184 backend tests
+cd frontend && npm run test   # 38 frontend tests
 ```
 
 Both suites run in CI on every push (`/.github/workflows/ci.yml`): ruff, mypy, Alembic
@@ -236,8 +241,8 @@ migrations, pytest / eslint, prettier, tsc, vitest and a production build.
 ## Contributing
 
 Contributions are welcome. The project is structured phase by phase — start with
-`docs/development/decisions.md` (the ADR log), then `docs/development/phase-1.md` and
-`phase-2.md`. A dedicated `CONTRIBUTING.md` arrives in Phase 12.
+`docs/development/decisions.md` (the ADR log), then `docs/development/phase-1.md`,
+`phase-2.md` and `phase-3.md`. A dedicated `CONTRIBUTING.md` arrives in Phase 12.
 
 ## Licence
 

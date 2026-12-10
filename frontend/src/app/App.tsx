@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./AuthProvider";
+import { DateRangeProvider } from "./DateRangeProvider";
 import { WorkspaceProvider } from "./WorkspaceProvider";
 import { AppRoutes } from "./routes";
 
@@ -26,7 +27,9 @@ export function App() {
       <BrowserRouter>
         <AuthProvider>
           <WorkspaceProvider>
-            <AppRoutes />
+            <DateRangeProvider>
+              <AppRoutes />
+            </DateRangeProvider>
           </WorkspaceProvider>
         </AuthProvider>
       </BrowserRouter>
