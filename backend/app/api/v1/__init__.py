@@ -9,6 +9,7 @@ from app.api.v1 import (
     customers,
     data_studio,
     health,
+    market,
     product,
     workspaces,
 )
@@ -22,5 +23,6 @@ api_router.include_router(analytics.router)
 api_router.include_router(business.router)
 api_router.include_router(customers.router)
 api_router.include_router(product.router)
+api_router.include_router(market.router)
 
 __all__ = ["api_router"]

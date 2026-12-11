@@ -10,6 +10,7 @@ import type {
   RfmReport,
 } from "../src/types/customers";
 import type { Engagement, FeatureAdoption, Funnel, ProductRetention } from "../src/types/product";
+import type { CompetitorList, FeatureGapList, Review, SentimentReport } from "../src/types/market";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -554,6 +555,148 @@ export const featureAdoptionFixture: FeatureAdoption = {
   ],
 };
 
+/** Competitor profiles with products and prices (Phase 7). */
+export const competitorListFixture: CompetitorList = {
+  competitors: [
+    {
+      id: 1,
+      name: "Acme Analytics",
+      website: "https://acme.example",
+      positioning: "Enterprise BI for large teams",
+      notes: "",
+      evidence_source: "import",
+      products: [
+        {
+          id: 1,
+          name: "Acme Insight",
+          category: "bi",
+          description: "",
+          features: { sso: true, dashboards: true, audit_logs: true },
+          evidence_source: "import",
+          price: {
+            plan_name: "pro",
+            price_amount: 59,
+            billing_period: "monthly",
+            currency: "USD",
+            effective_on: "2026-01-10",
+            evidence_source: "import",
+          },
+          reviews: 2,
+          avg_sentiment: 0.4,
+        },
+      ],
+    },
+    {
+      id: 2,
+      name: "Globex Reports",
+      website: "",
+      positioning: "",
+      notes: "Pricing from their public page",
+      evidence_source: "manual",
+      products: [
+        {
+          id: 2,
+          name: "Globex Suite",
+          category: "bi",
+          description: "",
+          features: { sso: true, dashboards: true, audit_logs: false },
+          evidence_source: "public_data",
+          price: null,
+          reviews: 0,
+          avg_sentiment: null,
+        },
+      ],
+    },
+  ],
+  totals: { manual: 3, import: 4, public_data: 1 },
+  products: 2,
+  price_points: 2,
+};
+
+/** Feature gaps for workspace 1: hand-scored by the documented formula. */
+export const featureGapFixture: FeatureGapList = {
+  competitor_products: 3,
+  reviews: 4,
+  our_features: [
+    { key: "sso", name: "SSO", stage: "released" },
+    { key: "dashboards", name: "Dashboards", stage: "planned" },
+  ],
+  gaps: [
+    {
+      key: "dashboards",
+      competitor_share: 1,
+      offered_by: ["Acme Analytics", "Globex Reports"],
+      our_stage: "planned",
+      demand: 0.25,
+      opportunity: 0.7, // 0.6·1 + 0.4·0.25
+    },
+    {
+      key: "audit_logs",
+      competitor_share: 0.5,
+      offered_by: ["Acme Analytics"],
+      our_stage: null,
+      demand: 0,
+      opportunity: 0.3, // 0.6·0.5 + 0.4·0
+    },
+  ],
+};
+
+/** Locally computed sentiment for workspace 1 (Phase 7). */
+export const sentimentFixture: SentimentReport = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  reviews: 4,
+  avg_score: 0.25,
+  labels: { positive: 2, neutral: 1, negative: 1 },
+  themes: [
+    { theme: "pricing", reviews: 2, share: 0.5 },
+    { theme: "usability", reviews: 1, share: 0.25 },
+  ],
+  products: [
+    { competitor_product_id: 1, product: "Acme Insight", reviews: 2, avg_score: 0.4 },
+    { competitor_product_id: null, product: null, reviews: 2, avg_score: 0.1 },
+  ],
+  recent: [
+    {
+      id: 3,
+      competitor_product_id: 1,
+      product: "Acme Insight",
+      source: "import",
+      review_text: "Great dashboards, though the pricing is confusing",
+      rating: 4,
+      sentiment_score: 0.5,
+      sentiment_label: "positive",
+      themes: ["pricing", "usability"],
+      reviewed_on: "2026-12-01",
+    },
+    {
+      id: 2,
+      competitor_product_id: null,
+      product: null,
+      source: "manual",
+      review_text: "Slow and buggy, the export keeps failing",
+      rating: 1,
+      sentiment_score: -1,
+      sentiment_label: "negative",
+      themes: ["performance", "features"],
+      reviewed_on: "2026-11-28",
+    },
+  ],
+};
+
+/** Analysed review returned by POST /reviews. */
+export const createdReviewFixture: Review = {
+  id: 9,
+  competitor_product_id: null,
+  product: null,
+  source: "manual",
+  review_text: "Excellent value and very intuitive",
+  rating: 5,
+  sentiment_score: 1,
+  sentiment_label: "positive",
+  themes: ["pricing", "usability"],
+  reviewed_on: "2026-12-10",
+};
+
 /**
  * Stub `fetch` with URL-based responses for the endpoints DUO uses.
  *
@@ -615,6 +758,11 @@ export function authenticatedRoutes(): Record<string, Route> {
     "/api/v1/workspaces/1/engagement": { body: engagementFixture },
     "/api/v1/workspaces/1/funnel": { body: funnelFixture },
     "/api/v1/workspaces/1/retention": { body: productRetentionFixture },
+    // Market Intelligence reads for the default workspace.
+    "/api/v1/workspaces/1/competitors": { body: competitorListFixture },
+    "/api/v1/workspaces/1/feature-gaps": { body: featureGapFixture },
+    "/api/v1/workspaces/1/sentiment": { body: sentimentFixture },
+    "POST /api/v1/workspaces/1/reviews": { body: createdReviewFixture },
   };
 }
 

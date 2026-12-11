@@ -432,3 +432,38 @@ metric *does* support; a dimension outside the model's list is a 422 as before.
   reconciled (ADR-017).
 - If a future line-level money metric appears (one whose line values sum exactly to the
   order value), it inherits `category` for free through the same registry field.
+
+---
+
+## ADR-021 — Sentiment is scored locally, and gaps say where their evidence came from
+
+**Context.** Phase 7 promises "local sentiment analysis of imported reviews" and
+"clear separation of imported evidence vs. manual assumptions". Any hosted sentiment API
+would be a paid/external dependency (forbidden), and a black-box ML model would be
+untestable here; meanwhile competitor data arrives from mixed sources that must never
+look equally trustworthy.
+
+**Decision.**
+
+- **Scoring:** a deterministic lexicon + rule scorer in `app.services.sentiment`
+  (stdlib only). Sentiment words contribute ±1, modified by the two preceding tokens
+  (intensifier ×1.5, diminisher ×0.5, negator flips); the score is
+  `Σ contribution ÷ Σ |modifier|` clamped to `[-1, 1]`, with labels at `±0.1` and
+  keyword themes. Same text ⇒ same score, so every test is a hand computation.
+- **Evidence:** `evidence_source` (`manual` / `import` / `public_data`) is stored on
+  competitors, products, prices and reviews, returned on every row, and tallied in the
+  competitors response. The UI renders a badge per row — imported evidence is never
+  presented as a finding, and a manual guess is never presented as evidence.
+- **Gap scoring:** `opportunity = 0.6·competitor_coverage + 0.4·review_demand`, where
+  coverage is the share of *distinct competitors* offering a feature we do not ship and
+  demand is the share of reviews mentioning that key. With no reviews, `demand` is
+  `null` (never `0`) and the score rests on coverage alone — the response says so.
+
+**Consequences.**
+
+- No external calls, no downloads, no fabricated precision: the scorer's limits are the
+  documented lexicon, and the UI labels the analysis as local.
+- Evidence provenance travels with the data through import, API and UI, so a reader can
+  always distinguish what was measured from what was assumed.
+- The same scorer is reused by any future review ingestion (Data Studio kind) without
+  changing stored columns.
