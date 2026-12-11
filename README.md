@@ -29,13 +29,13 @@ reporting, CLV prediction and retention recommendations **without being calculat
 | 02 | Customer Intelligence | RFM, CLV, retention, cohorts, churn | ✅ Phase 5 |
 | 03 | Product Intelligence | Events, funnels, engagement, adoption | ✅ Phase 6 |
 | 04 | Market Intelligence | Competitors, pricing, local sentiment | ✅ Phase 7 |
-| 05 | Predictive Intelligence | Forecasting, churn, anomaly ML models | ⏳ Phase 8 |
+| 05 | Predictive Intelligence | Forecasting, churn, anomaly ML models | ✅ Phase 8 |
 | 06 | Product Management | Roadmap, backlog, RICE scoring | ⏳ Phase 9 |
 | 07 | Decision Intelligence | Evidence-backed recommendations | ⏳ Phase 10 |
 | 08 | Data Studio | Import, validate, map, version datasets | ✅ Phase 2 |
 
-**Current status: Phase 7 (Market Intelligence: competitor matrix, feature gaps, local
-review sentiment) complete.**
+**Current status: Phase 8 (Predictive Intelligence: trend forecasting with time-aware
+validation, anomaly detection, churn risk and a versioned model registry) complete.**
 Phase 1 delivered the full 33-table schema, JWT authentication with bcrypt password hashing,
 B2B/B2C workspace isolation with four-level RBAC, audit logging, and a deterministic synthetic
 dataset (≈70k rows + sample CSVs) reproducible with `make seed`. Phase 2 adds real CSV/Excel
@@ -55,7 +55,12 @@ and signup activation, ordered conversion funnels with drop-off, B2B feature ado
 weekly first-event retention cohorts with session statistics. Phase 7 adds Market
 Intelligence: competitor profiles with pricing and feature matrices (every row labelled
 by evidence source), scored feature gaps, and review sentiment analysed **locally** by a
-deterministic lexicon — no external API, ever. Modules are delivered phase
+deterministic lexicon — no external API, ever. Phase 8 adds Predictive Intelligence from
+the same stored rows: an OLS trend forecast validated on a time-aware holdout,
+Iglewicz–Hoaglin modified z-score anomaly flags, a transparent weighted churn-risk score
+with every component exposed, and a model registry that versions each training run with
+its metrics, limitations and persisted predictions — no external API, no ML download,
+every number reporting its own limits (ADR-022). Modules are delivered phase
 by phase; unimplemented modules display an honest "scheduled for Phase N" state — **never
 fake charts or hardcoded metrics**.
 
@@ -103,7 +108,7 @@ metrics API and summarised in `docs/development/phase-3.md` (ADR-013).
 | Frontend | React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4, TanStack Query, React Router 7, Recharts, Zod | Free / OSS |
 | Backend | Python 3.14, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, Uvicorn | Free / OSS |
 | Database | SQLite (default), PostgreSQL (optional deployment) | Free / OSS |
-| ML | scikit-learn, XGBoost, statsmodels (later phases) | Free / OSS |
+| ML | Dependency-free local estimators (OLS trend, modified z-scores, weighted risk, ADR-022); scikit-learn / XGBoost reserved | Free / OSS |
 | Tooling | uv, npm, pytest, Vitest, Ruff, mypy, ESLint, Prettier, GitHub Actions | Free / OSS |
 
 **No paid APIs, no API keys, no subscriptions, no billing accounts are required at any point.**
@@ -214,7 +219,7 @@ Phase-by-phase delivery (see `docs/development/`):
 5. ✅ Customer Intelligence (RFM, cohorts, historical value, account health)
 6. ✅ Product Intelligence (engagement, funnels, feature adoption, retention)
 7. ✅ Market Intelligence (competitors, pricing, gaps, local sentiment)
-8. Predictive intelligence
+8. ✅ Predictive Intelligence (forecasting, anomalies, churn risk, model registry)
 9. Product Management Studio (RICE, roadmap, experiments)
 10. Decision Intelligence (recommendation engine + outcome tracking)
 11. Integration, performance, global filters, full test pass
@@ -226,7 +231,7 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 
 ## Known limitations
 
-- Modules 05–07 are scheduled and clearly labelled as pending in the UI — no placeholder
+- Modules 06–07 are scheduled and clearly labelled as pending in the UI — no placeholder
   charts or hardcoded metrics exist anywhere (ADR-004).
 - Data Studio ingests CSV/TSV/Excel (`.xlsx`/`.xlsm`) only; legacy `.xls` and live database
   or API sources are honestly rejected or reserved for later phases (ADR-010). Data Studio
@@ -245,8 +250,8 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 ## Testing
 
 ```bash
-uv run pytest     # 222 backend tests
-cd frontend && npm run test   # 60 frontend tests
+uv run pytest     # 239 backend tests
+cd frontend && npm run test   # 65 frontend tests
 ```
 
 Both suites run in CI on every push (`/.github/workflows/ci.yml`): ruff, mypy, Alembic

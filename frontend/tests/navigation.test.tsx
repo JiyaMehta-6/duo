@@ -30,13 +30,13 @@ describe("navigation", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Phases 4–6 shipped BI, Customer and Product Intelligence, Phase 7 Market
-    // Intelligence; the next module (Predictive Intelligence) is still pending.
-    await user.click(await screen.findByRole("link", { name: "Predictive Intelligence" }));
+    // Phases 4–8 shipped BI, Customer, Product, Market and Predictive
+    // Intelligence; the next module (Product Management) is still pending.
+    await user.click(await screen.findByRole("link", { name: "Product Management" }));
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Predictive Intelligence is scheduled for Phase 8/),
+        screen.getByText(/Product Management Studio is scheduled for Phase 9/),
       ).toBeInTheDocument();
     });
     expect(screen.getByTestId("module-pending")).toBeInTheDocument();

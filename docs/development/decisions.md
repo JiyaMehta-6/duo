@@ -467,3 +467,47 @@ look equally trustworthy.
   always distinguish what was measured from what was assumed.
 - The same scorer is reused by any future review ingestion (Data Studio kind) without
   changing stored columns.
+
+---
+
+## ADR-022 - Predictive models are local, validated, and refuse when thin
+
+**Context.** Phase 8 promises forecasting, anomaly detection and churn risk "with
+validation" without paid APIs or downloads. Hosted forecasting/ML services are
+forbidden, and a heavyweight ML library would be a dependency we cannot justify for
+three small estimators. The trap to avoid is fabricating confidence: a model trained
+and scored on the same rows reports an error it never actually made.
+
+**Decision.**
+
+- **Forecasting:** ordinary least-squares trend on period index in
+  `app.services.predictive`, validated with a **time-aware holdout** - the last 20 %
+  of periods (minimum 2) is excluded from the fit, and `mae` / `rmse` / `mape` are
+  computed on that holdout only. Prediction intervals are `1.96 * sigma` around the
+  projection, where sigma is the holdout residual spread. Fewer than 6 periods is a
+  422 with an actionable message (ADR-004); fewer than 12 sets `small_dataset: true`.
+- **Anomaly detection:** Iglewicz-Hoaglin modified z-scores,
+  `0.6745 * (x - median) / MAD`, flagged above 3.5. When `MAD = 0` the score is
+  undefined: equal points report `0.0` and a deviating point is flagged with a `null`
+  z-score rather than a made-up number.
+- **Churn risk:** a transparent heuristic, `0.5 * recency + 0.3 * frequency +
+  0.2 * cadence` (recency = days since last paid order / 90 capped at 1, frequency =
+  `1 - min(1, orders / 5)`, cadence = mean order gap / 60 capped at 1, 0 for a single
+  order), labelled high >= 0.6, medium >= 0.35. Every component is returned next to
+  the score. There are no outcome labels in DUO, so the run records
+  `no_labels: true` and no precision/recall is invented (B2C only; B2B workspaces get
+  404 with an explanation).
+- **Registry:** `POST /{ws}/models/{key}/train` upserts `ModelRegistry` and appends a
+  `ModelRun` (version + 1) carrying metrics, limitations, train/test row counts and
+  the validation strategy, then persists the run's `Prediction` rows. Runs are
+  auditable; the detail endpoint returns the latest run's predictions.
+
+**Consequences.**
+
+- Every number reports how it was validated: holdout error, threshold, weights or the
+  explicit absence of labels - the UI surfaces these strings verbatim.
+- Thin datasets are refused (422) or flagged (`small_dataset`), never silently
+  over-fit; a flat series survives anomaly detection with honest `z = 0` / `null`.
+- Three dependency-free estimators are unit-tested against hand-computed expectations;
+  swapping in a real ML stack later would only replace the estimator bodies, not the
+  registry, schemas or UI contracts.

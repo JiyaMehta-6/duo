@@ -11,6 +11,13 @@ import type {
 } from "../src/types/customers";
 import type { Engagement, FeatureAdoption, Funnel, ProductRetention } from "../src/types/product";
 import type { CompetitorList, FeatureGapList, Review, SentimentReport } from "../src/types/market";
+import type {
+  AnomalyReport,
+  ChurnReport,
+  Forecast,
+  ModelDetail,
+  ModelList,
+} from "../src/types/predictive";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -697,6 +704,153 @@ export const createdReviewFixture: Review = {
   reviewed_on: "2026-12-10",
 };
 
+/** Trend fitted with time-aware holdout (Phase 8). */
+export const forecastFixture: Forecast = {
+  metric: { ...trendFixture.metric },
+  range: { from: "2026-12-01", to: "2026-12-10" },
+  granularity: "day",
+  horizon: 5,
+  history: [
+    { period: "2026-12-01", value: 10 },
+    { period: "2026-12-02", value: 20 },
+    { period: "2026-12-03", value: 30 },
+    { period: "2026-12-04", value: 40 },
+    { period: "2026-12-05", value: 50 },
+  ],
+  forecast: [
+    { period: "2026-12-11", value: 60, lower: 58.5, upper: 61.5 },
+    { period: "2026-12-12", value: 70, lower: 68.5, upper: 71.5 },
+    { period: "2026-12-13", value: 80, lower: 78.5, upper: 81.5 },
+    { period: "2026-12-14", value: 90, lower: 88.5, upper: 91.5 },
+    { period: "2026-12-15", value: 100, lower: 98.5, upper: 101.5 },
+  ],
+  fit: { mae: 1.5, rmse: 1.8, mape: 2.4 },
+  train_rows: 4,
+  test_rows: 1,
+  limitations: {
+    small_dataset: true,
+    filled_periods: 0,
+    metric_unit: "currency",
+    note: "Trained on 4 periods, validated on the last 1 (holdout). Small dataset: treat the projection as a trend line, not a commitment.",
+  },
+};
+
+/** Modified z-score report with one flagged spike (Phase 8). */
+export const anomalyFixture: AnomalyReport = {
+  metric: { ...trendFixture.metric },
+  range: { from: "2026-12-01", to: "2026-12-10" },
+  granularity: "day",
+  points: [
+    { period: "2026-12-06", value: 40, z: 0, flagged: false },
+    { period: "2026-12-07", value: 45, z: 0.15, flagged: false },
+    { period: "2026-12-08", value: 42, z: 0.05, flagged: false },
+    { period: "2026-12-09", value: 44, z: 0.1, flagged: false },
+    { period: "2026-12-10", value: 300, z: 8.42, flagged: true },
+  ],
+  threshold: 3.5,
+  median: 43,
+  mad: 2,
+  anomalies: 1,
+};
+
+/** Per-buyer churn risk with components and CLV (Phase 8, B2C). */
+export const churnFixture: ChurnReport = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  customers_scored: 2,
+  high: 1,
+  medium: 0,
+  low: 1,
+  customers: [
+    {
+      customer_id: 2,
+      email: "dormant@example.com",
+      risk: 0.7344,
+      label: "high",
+      components: { recency: 0.99, frequency: 0.8, cadence: 0 },
+      orders: 1,
+      last_order_on: "2026-09-15",
+      value: 120,
+      clv_estimate: 154.32,
+    },
+    {
+      customer_id: 1,
+      email: "active@example.com",
+      risk: 0.1833,
+      label: "low",
+      components: { recency: 0, frequency: 0.6, cadence: 0.0167 },
+      orders: 4,
+      last_order_on: "2026-12-09",
+      value: 480,
+      clv_estimate: 611.5,
+    },
+  ],
+  note: "Risk is a transparent heuristic over recency (0.5), frequency (0.3) and order cadence (0.2) — not a trained classifier, because no outcome labels exist yet.",
+};
+
+/** Model registry with one trained model and its run history (Phase 8). */
+export const modelListFixture: ModelList = {
+  models: [
+    {
+      id: 1,
+      model_key: "revenue_forecast",
+      display_name: "Metric forecast",
+      task_type: "forecasting",
+      target: "metric_value",
+      algorithm: "ordinary least-squares trend with time-aware holdout",
+      runs: [
+        {
+          id: 1,
+          version: 1,
+          status: "succeeded",
+          metrics: { mae: 1.5, rmse: 1.8, mape: 2.4 },
+          limitations: { small_dataset: true },
+          train_rows: 4,
+          test_rows: 1,
+          validation_strategy: "time-aware holdout: last 20% of periods, minimum 2",
+          created_at: "2026-12-10T09:00:00",
+        },
+      ],
+    },
+  ],
+};
+
+/** Latest run's persisted predictions (Phase 8). */
+export const modelDetailFixture: ModelDetail = {
+  model: modelListFixture.models[0],
+  predictions: [
+    {
+      id: 1,
+      entity_type: "metric",
+      entity_id: 0,
+      score: 60,
+      output: { period: "2026-12-11", lower: 58.5, upper: 61.5, metric: "revenue" },
+      for_date: "2026-12-11T00:00:00",
+    },
+  ],
+};
+
+/** Second run returned by POST /models/revenue_forecast/train (Phase 8). */
+export const trainedModelDetailFixture: ModelDetail = {
+  model: {
+    ...modelListFixture.models[0],
+    runs: [
+      {
+        id: 2,
+        version: 2,
+        status: "succeeded",
+        metrics: { mae: 1.5, rmse: 1.8, mape: 2.4 },
+        limitations: { small_dataset: true },
+        train_rows: 4,
+        test_rows: 1,
+        validation_strategy: "time-aware holdout: last 20% of periods, minimum 2",
+        created_at: "2026-12-10T10:00:00",
+      },
+      ...modelListFixture.models[0].runs,
+    ],
+  },
+  predictions: modelDetailFixture.predictions,
+};
+
 /**
  * Stub `fetch` with URL-based responses for the endpoints DUO uses.
  *
@@ -763,6 +917,15 @@ export function authenticatedRoutes(): Record<string, Route> {
     "/api/v1/workspaces/1/feature-gaps": { body: featureGapFixture },
     "/api/v1/workspaces/1/sentiment": { body: sentimentFixture },
     "POST /api/v1/workspaces/1/reviews": { body: createdReviewFixture },
+    // Predictive Intelligence reads for the default workspace.
+    "/api/v1/workspaces/1/forecast": { body: forecastFixture },
+    "/api/v1/workspaces/1/anomalies": { body: anomalyFixture },
+    "/api/v1/workspaces/1/churn-risk": { body: churnFixture },
+    "/api/v1/workspaces/1/models/revenue_forecast": { body: modelDetailFixture },
+    "/api/v1/workspaces/1/models": { body: modelListFixture },
+    "POST /api/v1/workspaces/1/models/revenue_forecast/train": {
+      body: trainedModelDetailFixture,
+    },
   };
 }
 
