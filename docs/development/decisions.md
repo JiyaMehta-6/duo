@@ -404,3 +404,31 @@ that no spend data exists; the UI renders "Not tracked" with that reason.
   plausible-looking number (consistent with ADR-004's honest states).
 - When spend data is imported later, `cac` fills in without changing the contract.
 - Phase 8 can add `predicted_clv` beside the historical value without touching it.
+
+---
+
+## ADR-020 — `category` is a line-level breakdown only
+
+**Context.** ADR-014 defers a `category` breakdown because the answer is ambiguous:
+revenue and orders are measured on the *order*, while categories live on the *product*
+via the order line. An order spanning two categories cannot be attributed to either
+without either double counting (order metrics) or inventing an allocation rule (money
+that includes tax, shipping and discounts the lines do not carry).
+
+**Decision.** `category` ships as a B2C dimension for **line-level metrics only** —
+today `units_sold` alone, whose value (`Σ transaction_items.quantity`) lives entirely on
+the joined lines, so the split is exact and reconciles with the undivided total. The
+engine only adds the `products` join when the caller already joined `transaction_items`
+(`_order_dimension("category")`), which is precisely why no order-level metric can reach
+it. Requesting `category` for an order-level metric is a 422 listing the dimensions that
+metric *does* support; a dimension outside the model's list is a 422 as before.
+
+**Consequences.**
+
+- `units_sold?breakdown=category` sums to the plain `units_sold` total by construction —
+  a breakdown can never disagree with the headline number.
+- Order-level money metrics keep their honest `channel` / `country` splits; no silent
+  per-line allocation rule is invented for revenue, so the P&L and the scorecard stay
+  reconciled (ADR-017).
+- If a future line-level money metric appears (one whose line values sum exactly to the
+  order value), it inherits `category` for free through the same registry field.

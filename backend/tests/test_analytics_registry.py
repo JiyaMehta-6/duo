@@ -68,7 +68,7 @@ def test_b2c_and_b2c_catalogs_do_not_leak_across_models() -> None:
 
 
 def test_dimensions_are_scoped_to_the_models_that_have_the_column() -> None:
-    assert dimensions_for(BusinessModel.B2C) == ["channel", "country", "acquisition"]
+    assert dimensions_for(BusinessModel.B2C) == ["channel", "country", "acquisition", "category"]
     assert dimensions_for(BusinessModel.B2B) == ["country", "segment", "plan"]
 
 

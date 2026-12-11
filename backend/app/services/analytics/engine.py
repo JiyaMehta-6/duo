@@ -26,7 +26,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Account, Customer, Subscription, Transaction, TransactionItem
+from app.models import Account, Customer, Product, Subscription, Transaction, TransactionItem
 from app.models.enums import SubscriptionStatus, TransactionStatus
 from app.services.analytics.buckets import (
     Bucket,
@@ -380,7 +380,12 @@ def _order_filters(
 
 def _order_dimension(dim: str) -> DimTarget:
     """Order-level dimensions: channel is on the order, country needs the
-    customer (a many-to-one join, so no row multiplication)."""
+    customer (a many-to-one join, so no row multiplication).
+
+    `category` lives on the product and needs the order-line join, which the
+    caller must already have (only line-level metrics support it — see
+    ADR-020): summing a line-level value across the joined lines is exact,
+    while splitting an order-level value would double count."""
     if dim == "channel":
         return Transaction.channel, (), Transaction
     if dim == "country":
@@ -389,6 +394,8 @@ def _order_dimension(dim: str) -> DimTarget:
             ((Customer, Transaction.customer_id == Customer.id),),
             Transaction,
         )
+    if dim == "category":
+        return Product.category, ((Product, TransactionItem.product_id == Product.id),), Transaction
     raise UnsupportedBreakdown(dim)
 
 
@@ -478,7 +485,8 @@ def _compute_gross_margin(ctx: EvaluationContext, dim: str | None) -> ComputedMe
 
 def _compute_units_sold(ctx: EvaluationContext, dim: str | None) -> ComputedMetric:
     # Line-level quantity: the join multiplies orders, but the summed value
-    # lives on the line, so each unit is counted exactly once.
+    # lives on the line, so each unit is counted exactly once — which is also
+    # why `category` (ADR-020) is offered here and nowhere else.
     items = (TransactionItem, TransactionItem.transaction_id == Transaction.id)
     return _order_flow(
         ctx,
@@ -486,6 +494,7 @@ def _compute_units_sold(ctx: EvaluationContext, dim: str | None) -> ComputedMetr
         statuses=(TransactionStatus.PAID,),
         agg=func.sum(TransactionItem.quantity),
         extra_joins=(items,),
+        supports=("channel", "country", "category"),
     )
 
 

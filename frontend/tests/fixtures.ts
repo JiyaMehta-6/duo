@@ -9,6 +9,7 @@ import type {
   CustomerValue,
   RfmReport,
 } from "../src/types/customers";
+import type { Engagement, FeatureAdoption, Funnel, ProductRetention } from "../src/types/product";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -489,6 +490,70 @@ export const accountHealthFixture: AccountHealthReport = {
   ],
 };
 
+/** Engagement report for workspace 1 (B2C). */
+export const engagementFixture: Engagement = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  events: 128,
+  active_subjects: 42,
+  total_subjects: 60,
+  avg_dau: 3.4,
+  peak_dau: 9,
+  wau: 18,
+  mau: 42,
+  stickiness: 0.081,
+  engagement_rate: 0.7,
+  signup_subjects: 12,
+  activated_subjects: 9,
+  activation_rate: 0.75,
+};
+
+/** Default B2C funnel for workspace 1: both drop-offs are visible. */
+export const funnelFixture: Funnel = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  steps: [
+    { key: "page_view", subjects: 42, conversion: 1.0, overall: 1.0 },
+    { key: "add_to_cart", subjects: 17, conversion: 0.4048, overall: 0.4048 },
+    { key: "checkout", subjects: 8, conversion: 0.4706, overall: 0.1905 },
+    { key: "purchase", subjects: 5, conversion: 0.625, overall: 0.119 },
+  ],
+};
+
+/** Weekly event-based retention plus session statistics (workspace 1). */
+export const productRetentionFixture: ProductRetention = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  sessions: { sessions: 64, events_per_session: 2.0, sessions_per_subject: 1.52 },
+  retention: [
+    {
+      cohort: "2026-W37",
+      size: 12,
+      periods: [
+        { offset: 0, active: 12, retention: 1.0 },
+        { offset: 1, active: 7, retention: 0.5833 },
+        { offset: 2, active: 5, retention: 0.4167 },
+      ],
+    },
+    {
+      cohort: "2026-W38",
+      size: 8,
+      periods: [
+        { offset: 0, active: 8, retention: 1.0 },
+        { offset: 1, active: 3, retention: 0.375 },
+      ],
+    },
+  ],
+};
+
+/** Feature adoption for workspace 2 (B2B): one used, one untouched. */
+export const featureAdoptionFixture: FeatureAdoption = {
+  range: { from: "2026-09-12", to: "2026-12-10" },
+  total_accounts: 3,
+  features: [
+    { key: "dashboards", name: "Dashboards", accounts: 2, usage: 41, adoption_rate: 0.6667 },
+    { key: "exports", name: "CSV exports", accounts: 1, usage: 6, adoption_rate: 0.3333 },
+    { key: "sso", name: "SAML SSO", accounts: 0, usage: 0, adoption_rate: 0.0 },
+  ],
+};
+
 /**
  * Stub `fetch` with URL-based responses for the endpoints DUO uses.
  *
@@ -546,6 +611,10 @@ export function authenticatedRoutes(): Record<string, Route> {
     "/api/v1/workspaces/1/customer-value": { body: customerValueFixture },
     "/api/v1/workspaces/1/rfm": { body: rfmFixture },
     "/api/v1/workspaces/1/cohorts": { body: cohortFixture },
+    // Product Intelligence reads for the default workspace.
+    "/api/v1/workspaces/1/engagement": { body: engagementFixture },
+    "/api/v1/workspaces/1/funnel": { body: funnelFixture },
+    "/api/v1/workspaces/1/retention": { body: productRetentionFixture },
   };
 }
 

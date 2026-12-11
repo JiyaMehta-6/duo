@@ -27,15 +27,15 @@ reporting, CLV prediction and retention recommendations **without being calculat
 |---|--------|---------|--------|
 | 01 | Business Intelligence | Revenue, margins, P&L, KPI scorecards | ✅ Phase 4 |
 | 02 | Customer Intelligence | RFM, CLV, retention, cohorts, churn | ✅ Phase 5 |
-| 03 | Product Intelligence | Events, funnels, engagement, adoption | ⏳ Phase 6 |
+| 03 | Product Intelligence | Events, funnels, engagement, adoption | ✅ Phase 6 |
 | 04 | Market Intelligence | Competitors, pricing, local sentiment | ⏳ Phase 7 |
 | 05 | Predictive Intelligence | Forecasting, churn, anomaly ML models | ⏳ Phase 8 |
 | 06 | Product Management | Roadmap, backlog, RICE scoring | ⏳ Phase 9 |
 | 07 | Decision Intelligence | Evidence-backed recommendations | ⏳ Phase 10 |
 | 08 | Data Studio | Import, validate, map, version datasets | ✅ Phase 2 |
 
-**Current status: Phase 5 (Customer Intelligence: RFM, cohorts, historical value,
-account health) complete.**
+**Current status: Phase 6 (Product Intelligence: engagement, funnels, feature adoption,
+weekly retention) complete.**
 Phase 1 delivered the full 33-table schema, JWT authentication with bcrypt password hashing,
 B2B/B2C workspace isolation with four-level RBAC, audit logging, and a deterministic synthetic
 dataset (≈70k rows + sample CSVs) reproducible with `make seed`. Phase 2 adds real CSV/Excel
@@ -50,7 +50,9 @@ contribution tables, and CSV export of any report reflecting the active filters 
 registered metrics in total (13 B2C, 8 B2B). Phase 5 adds Customer Intelligence: RFM
 scores with segment distribution, monthly cohort retention heatmaps, historical customer
 value (with an honest "CAC not tracked" gap) and B2B account health with renewal and churn
-labels. Modules are delivered phase
+labels. Phase 6 adds Product Intelligence from the event stream: DAU/WAU/MAU, stickiness
+and signup activation, ordered conversion funnels with drop-off, B2B feature adoption, and
+weekly first-event retention cohorts with session statistics. Modules are delivered phase
 by phase; unimplemented modules display an honest "scheduled for Phase N" state — **never
 fake charts or hardcoded metrics**.
 
@@ -207,7 +209,8 @@ Phase-by-phase delivery (see `docs/development/`):
 3. ✅ Shared analytics engine (metric registry, aggregations, statistics)
 4. ✅ Business Intelligence (P&L, contribution reports, CSV export)
 5. ✅ Customer Intelligence (RFM, cohorts, historical value, account health)
-6–8. Product / Market / Predictive intelligence
+6. ✅ Product Intelligence (engagement, funnels, feature adoption, retention)
+7–8. Market / Predictive intelligence
 9. Product Management Studio (RICE, roadmap, experiments)
 10. Decision Intelligence (recommendation engine + outcome tracking)
 11. Integration, performance, global filters, full test pass
@@ -219,7 +222,7 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 
 ## Known limitations
 
-- Modules 01–07 are scheduled and clearly labelled as pending in the UI — no placeholder
+- Modules 04–07 are scheduled and clearly labelled as pending in the UI — no placeholder
   charts or hardcoded metrics exist anywhere (ADR-004).
 - Data Studio ingests CSV/TSV/Excel (`.xlsx`/`.xlsm`) only; legacy `.xls` and live database
   or API sources are honestly rejected or reserved for later phases (ADR-010). Data Studio
@@ -238,8 +241,8 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 ## Testing
 
 ```bash
-uv run pytest     # 205 backend tests
-cd frontend && npm run test   # 49 frontend tests
+uv run pytest     # 215 backend tests
+cd frontend && npm run test   # 54 frontend tests
 ```
 
 Both suites run in CI on every push (`/.github/workflows/ci.yml`): ruff, mypy, Alembic

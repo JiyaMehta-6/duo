@@ -65,6 +65,9 @@ DIMENSIONS: dict[str, tuple[BusinessModel, ...]] = {
     "acquisition": (BusinessModel.B2C,),
     "segment": (BusinessModel.B2B,),
     "plan": (BusinessModel.B2B,),
+    # Line-level only (ADR-020): the value must live on the order line for a
+    # category split to be exact, so today that is `units_sold` alone.
+    "category": (BusinessModel.B2C,),
 }
 
 GRANULARITY_LABELS: dict[str, str] = {
@@ -193,7 +196,7 @@ _METRICS: tuple[MetricDefinition, ...] = (
         category="orders",
         kind="flow",
         models=_B2C,
-        breakdowns=("channel", "country"),
+        breakdowns=("channel", "country", "category"),
     ),
     MetricDefinition(
         key="active_customers",

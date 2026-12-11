@@ -226,7 +226,7 @@ def test_catalog_lists_b2c_metrics_with_metadata(client: TestClient) -> None:
     data = catalog(client, headers, ws)
 
     assert data["business_model"] == "b2c"
-    assert data["dimensions"] == ["channel", "country", "acquisition"]
+    assert data["dimensions"] == ["channel", "country", "acquisition", "category"]
     keys = {metric["key"] for metric in data["metrics"]}
     assert {"revenue", "orders", "aov", "refunds", "customers_total"} <= keys
     revenue = next(m for m in data["metrics"] if m["key"] == "revenue")
@@ -363,6 +363,78 @@ def test_breakdown_by_channel_ranks_largest_first(client: TestClient) -> None:
 
     by_country = series(client, headers, ws, "revenue", f"{SPAN}&breakdown=country")
     assert {item["key"] for item in by_country["breakdown"]} == {"PT", "ES"}
+
+
+def test_breakdown_by_category_is_line_level_and_exact(client: TestClient) -> None:
+    """ADR-020: `category` splits a value that lives on the order line.
+
+    Two paid orders, one line each, different product categories — the split
+    must add up to the undivided total, and order-level metrics must refuse
+    the dimension instead of double counting.
+    """
+    headers = register(client, "owner@example.com")
+    ws = create_workspace(client, headers)["id"]
+
+    db = SessionLocal()
+    try:
+        customer = Customer(
+            workspace_id=ws, email="cat@example.com", acquisition_channel="email"
+        )
+        db.add(customer)
+        db.flush()
+        lines = [
+            # order, sku, category, quantity
+            ("SO-1", "SKU-A", "Apparel", 3),
+            ("SO-2", "SKU-H", "Home", 5),
+        ]
+        for number, sku, category, quantity in lines:
+            product = Product(
+                workspace_id=ws, sku=sku, name=sku, category=category, price=D("10.00")
+            )
+            db.add(product)
+            db.flush()
+            txn = Transaction(
+                workspace_id=ws,
+                order_number=number,
+                customer_id=customer.id,
+                ordered_at=datetime(2026, 1, 5, 12, 0),
+                status=TransactionStatus.PAID,
+                channel="email",
+                subtotal=D("10.00"),
+                total=D("10.00"),
+                cost_total=D("4.00"),
+            )
+            db.add(txn)
+            db.flush()
+            db.add(
+                TransactionItem(
+                    transaction_id=txn.id,
+                    product_id=product.id,
+                    quantity=quantity,
+                    unit_price=D("10.00"),
+                    unit_cost=D("4.00"),
+                    line_total=D("10.00"),
+                )
+            )
+        db.commit()
+    finally:
+        db.close()
+
+    units = series(client, headers, ws, "units_sold", f"{SPAN}&breakdown=category")
+    assert units["breakdown"] == [
+        {"key": "Home", "value": 5},
+        {"key": "Apparel", "value": 3},
+    ]
+    assert units["total"] == 8  # the split reconciles with the whole
+
+    # Order-level money counts orders, not lines: a category split would
+    # double count a two-category order, so it is refused with the reasons.
+    refused = client.get(
+        f"/api/v1/workspaces/{ws}/metrics/revenue/series?{SPAN}&breakdown=category",
+        headers=headers,
+    )
+    assert refused.status_code == 422
+    assert "channel, country" in refused.json()["detail"]
 
 
 def test_comparison_uses_the_equal_length_previous_period(client: TestClient) -> None:
