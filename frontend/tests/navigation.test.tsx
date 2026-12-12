@@ -25,21 +25,24 @@ describe("navigation", () => {
     }
   });
 
-  it("navigates to a module and shows its honest pending state", async () => {
+  it("navigates to a module and shows its shipped recommendations", async () => {
     stubAuthenticated();
     const user = userEvent.setup();
     render(<App />);
 
-    // Phases 4–9 shipped BI, Customer, Product, Market, Predictive Intelligence
-    // and the Product Management Studio; Decision Intelligence is next.
+    // Phases 4–10 shipped every module; Decision Intelligence is the last one
+    // and renders real content instead of a pending placeholder.
     await user.click(await screen.findByRole("link", { name: "Decision Intelligence" }));
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/Decision Intelligence is scheduled for Phase 10/),
-      ).toBeInTheDocument();
+      expect(screen.getByTestId("scan-rules")).toBeInTheDocument();
     });
-    expect(screen.getByTestId("module-pending")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Decision Intelligence" }),
+    ).toBeInTheDocument();
+    // No module renders a pending placeholder any more (ADR-004 retires with
+    // Phase 10): every route serves real, computed content.
+    expect(screen.queryByText(/is scheduled for Phase/)).toBeNull();
   });
 
   it("shows a 404 page for unknown routes", async () => {

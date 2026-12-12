@@ -27,6 +27,12 @@ import type {
   Roadmap,
   Story,
 } from "../src/types/studio";
+import type {
+  DecisionSummary,
+  Recommendation,
+  RecommendationList,
+  ScanResult,
+} from "../src/types/decisions";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -1127,6 +1133,234 @@ export const experimentsFixture: Experiment[] = [
   },
 ];
 
+/** A detected revenue decline with hand-computed evidence (Phase 10). */
+export const declineRecommendationFixture: Recommendation = {
+  id: 1,
+  title: "Revenue fell 50% versus the previous period",
+  problem_detected:
+    "Revenue reached 500.00 against 1,000.00 in the equal-length previous period (2026-01-01 to 2026-01-10) — a 50.0% fall, past the 10% alert threshold.",
+  supporting_metrics: [
+    {
+      name: "revenue",
+      value: 500,
+      reference: 1000,
+      change: -0.5,
+      note: "vs 2026-01-01 – 2026-01-10",
+    },
+  ],
+  evidence: {
+    rule: "revenue_decline",
+    metric: "revenue",
+    range: { from: "2026-01-11", to: "2026-01-20" },
+    facts: { growth: -0.5, threshold: -0.1, current: 500, previous: 1000 },
+  },
+  impact_estimate:
+    "The gap to the previous period is -500.00 revenue; closing it restores the prior run-rate.",
+  confidence: 0.9,
+  suggested_action:
+    "Find where the gap opened: compare channels, segments and top products against the previous period, then fix the largest contributor first.",
+  priority: "critical",
+  source_module: "rules",
+  status: "detected",
+  detected_at: "2026-01-20T09:00:00",
+  resolved_at: null,
+  outcomes: [],
+  allowed_transitions: ["reviewed", "rejected"],
+};
+
+/** An implemented churn recommendation waiting for its outcome (Phase 10). */
+export const implementedRecommendationFixture: Recommendation = {
+  id: 2,
+  title: "3 buyers at high churn risk",
+  problem_detected:
+    "3 of 40 buyers paying between 2026-01-01 and 2026-03-31 score at least 0.6 on the recency/frequency/cadence heuristic (highest 0.73). No outcome labels exist yet, so this is a transparent heuristic, not a trained classifier.",
+  supporting_metrics: [
+    {
+      name: "churn_risk",
+      value: 3,
+      reference: 40,
+      change: 0.7344,
+      note: "buyers with risk ≥ 0.6; change = highest score",
+    },
+  ],
+  evidence: {
+    rule: "churn_risk",
+    metric: null,
+    range: { from: "2026-01-01", to: "2026-03-31" },
+    facts: { threshold: 0.6, high_risk: 3, scored: 40 },
+  },
+  impact_estimate:
+    "Buyers worth 300.00 in this range are the ones drifting away; winning them back costs less than replacing them.",
+  confidence: 0.75,
+  suggested_action:
+    "Reach out to the at-risk buyers now: a targeted win-back offer beats re-acquiring them later.",
+  priority: "medium",
+  source_module: "rules",
+  status: "implemented",
+  detected_at: "2026-01-19T09:00:00",
+  resolved_at: null,
+  outcomes: [],
+  allowed_transitions: [],
+};
+
+/** A recommendation whose outcome was measured and rated useful (Phase 10). */
+export const measuredRecommendationFixture: Recommendation = {
+  id: 3,
+  title: "Revenue grew 25% versus the previous period",
+  problem_detected:
+    "Revenue reached 1,250.00 against 1,000.00 in the equal-length previous period (2026-02-01 to 2026-02-10) — a 25.0% rise, past the 20% opportunity threshold.",
+  supporting_metrics: [
+    {
+      name: "revenue",
+      value: 1250,
+      reference: 1000,
+      change: 0.25,
+      note: "vs 2026-02-01 – 2026-02-10",
+    },
+  ],
+  evidence: {
+    rule: "revenue_growth",
+    metric: "revenue",
+    range: { from: "2026-02-11", to: "2026-02-20" },
+    facts: { growth: 0.25, threshold: 0.2 },
+  },
+  impact_estimate: "The period added 250.00 revenue over the previous one.",
+  confidence: 0.8,
+  suggested_action: "Double down: identify what changed and repeat it.",
+  priority: "high",
+  source_module: "rules",
+  status: "outcome_measured",
+  detected_at: "2026-01-18T09:00:00",
+  resolved_at: "2026-01-22T10:00:00",
+  outcomes: [
+    {
+      id: 9,
+      was_useful: true,
+      metric_name: "revenue",
+      metric_before: 40,
+      metric_after: 65,
+      delta: 25,
+      notes: "Onboarding checklist shipped",
+      measured_at: "2026-01-22T10:00:00",
+    },
+  ],
+  allowed_transitions: [],
+};
+
+/** A measured outcome that was honestly never rated (Phase 10). */
+export const unratedRecommendationFixture: Recommendation = {
+  id: 4,
+  title: "Metric anomaly on 2026-01-20",
+  problem_detected:
+    "1 of 20 day buckets deviate more than 3.5 modified z-scores from the range median of 100.00; the sharpest is 2026-01-20 at 500.00 (z = 269.8).",
+  supporting_metrics: [
+    { name: "revenue", value: 500, reference: 100, change: 269.8, note: "period 2026-01-20" },
+  ],
+  evidence: {
+    rule: "metric_anomaly",
+    metric: "revenue",
+    range: { from: "2026-01-01", to: "2026-01-20" },
+    facts: { threshold: 3.5, median: 100, mad: 1 },
+  },
+  impact_estimate: "The 2026-01-20 bucket ran 400.00 above the range median.",
+  confidence: 0.7,
+  suggested_action: "Reproduce what worked in the flagged period.",
+  priority: "high",
+  source_module: "rules",
+  status: "outcome_measured",
+  detected_at: "2026-01-17T09:00:00",
+  resolved_at: "2026-01-21T11:00:00",
+  outcomes: [
+    {
+      id: 10,
+      was_useful: null,
+      metric_name: "",
+      metric_before: null,
+      metric_after: null,
+      delta: null,
+      notes: "No baseline captured",
+      measured_at: "2026-01-21T11:00:00",
+    },
+  ],
+  allowed_transitions: [],
+};
+
+/** Four recommendations across the lifecycle (Phase 10). */
+export const recommendationsFixture: RecommendationList = {
+  items: [
+    declineRecommendationFixture,
+    implementedRecommendationFixture,
+    measuredRecommendationFixture,
+    unratedRecommendationFixture,
+  ],
+  total: 4,
+  statuses: {
+    detected: 1,
+    reviewed: 0,
+    accepted: 0,
+    rejected: 0,
+    implemented: 1,
+    outcome_measured: 2,
+  },
+  priorities: { low: 0, medium: 1, high: 2, critical: 1 },
+  note: "Newest first; status and priority counts are workspace-wide, not filtered.",
+};
+
+/** Lifecycle and outcome statistics for the four fixtures above (Phase 10). */
+export const decisionSummaryFixture: DecisionSummary = {
+  total: 4,
+  statuses: {
+    detected: 1,
+    reviewed: 0,
+    accepted: 0,
+    rejected: 0,
+    implemented: 1,
+    outcome_measured: 2,
+  },
+  priorities: { low: 0, medium: 1, high: 2, critical: 1 },
+  outcomes_recorded: 2,
+  rated: 1,
+  useful: 1,
+  usefulness_rate: 1,
+  avg_metric_delta: 25,
+  note: "usefulness_rate counts only outcomes explicitly rated was_useful (unrated outcomes are excluded, never assumed); avg_metric_delta is the mean of after − before where both values were recorded.",
+};
+
+/** A scan that created one finding and skipped none (Phase 10). */
+export const scanFixture: ScanResult = {
+  created: [declineRecommendationFixture],
+  created_count: 1,
+  skipped_count: 0,
+  rules: ["revenue_decline", "revenue_growth", "metric_anomaly", "churn_risk"],
+  note: "Evaluated revenue_decline, revenue_growth, metric_anomaly, churn_risk over 2026-01-11 – 2026-01-20. A rule with an open recommendation is skipped, so re-scanning never duplicates advice.",
+};
+
+/** The decline recommendation after `detected → reviewed` (Phase 10). */
+export const reviewedRecommendationFixture: Recommendation = {
+  ...declineRecommendationFixture,
+  status: "reviewed",
+  allowed_transitions: ["accepted", "rejected"],
+};
+
+/** The implemented recommendation after an outcome was recorded (Phase 10). */
+export const outcomeRecordedFixture: Recommendation = {
+  ...implementedRecommendationFixture,
+  status: "outcome_measured",
+  resolved_at: "2026-01-23T12:00:00",
+  outcomes: [
+    {
+      id: 11,
+      was_useful: true,
+      metric_name: "churn_risk",
+      metric_before: 3,
+      metric_after: 1,
+      delta: -2,
+      notes: "Win-back campaign",
+      measured_at: "2026-01-23T12:00:00",
+    },
+  ],
+};
+
 /**
  * Stub `fetch` with URL-based responses for the endpoints DUO uses.
  *
@@ -1210,6 +1444,16 @@ export function authenticatedRoutes(): Record<string, Route> {
     "/api/v1/workspaces/1/roadmap": { body: roadmapFixture },
     "/api/v1/workspaces/1/releases": { body: releasesFixture },
     "/api/v1/workspaces/1/experiments": { body: { experiments: experimentsFixture } },
+    // Decision Intelligence reads and writes for the default workspace.
+    "/api/v1/workspaces/1/decisions/recommendations": { body: recommendationsFixture },
+    "/api/v1/workspaces/1/decisions/summary": { body: decisionSummaryFixture },
+    "POST /api/v1/workspaces/1/decisions/scan": { body: scanFixture },
+    "PATCH /api/v1/workspaces/1/decisions/recommendations/1": {
+      body: reviewedRecommendationFixture,
+    },
+    "POST /api/v1/workspaces/1/decisions/recommendations/2/outcomes": {
+      body: outcomeRecordedFixture,
+    },
   };
 }
 

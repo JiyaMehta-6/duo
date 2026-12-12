@@ -554,3 +554,53 @@ a real calculation are fake precision.
   gap — Decision Intelligence (Phase 10) consumes the same refs.
 - Significance claims are only as good as the recorded sample sizes; the UI shows n,
   lift and p together so a reader can judge, and no sequential-testing claim is made.
+
+## ADR-024 - Decision Intelligence is deterministic rules with a gated lifecycle, not an LLM
+
+**Context.** Phase 10 must deliver "evidence-backed recommendations with outcome
+tracking" without paid LLM APIs. Advice that cannot be reproduced from the rows, a
+status anyone can jump straight to `outcome_measured`, and usefulness statistics that
+count silence as success would all be fake intelligence.
+
+**Decision.**
+
+- **Four published rules, no models.** `app.services.rules` fires `revenue_decline`
+  (growth against the equal-length previous period <= -10 %), `revenue_growth`
+  (>= +20 %), `metric_anomaly` (modified z-score > 3.5, reusing ADR-022) and
+  `churn_risk` (>= 1 B2C buyer scoring >= 0.6 on the ADR-022 heuristic). With no
+  comparable previous period the trend rules stay silent instead of inventing a 0 %
+  change. B2B skips `churn_risk` (account health covers subscription churn) and every
+  scan response lists exactly which rules ran.
+- **Priority bands are constants**: decline <= -25 % -> `critical`, else `high`;
+  growth >= +50 % -> `high`, else `medium`; an anomaly dip -> `high`, a spike ->
+  `medium`; >= 3 at-risk buyers -> `critical`, else `high`. Confidence is a fixed
+  per-rule **evidence strength** (0.9 / 0.8 / 0.7 / 0.75), never presented as the
+  probability that the advice is right.
+- **Scans are idempotent**: a rule whose recommendation is still open (detected,
+  reviewed, accepted, implemented) is skipped and counted; a rejected or
+  outcome-measured rule may fire again with fresh evidence. Re-running a scan never
+  duplicates advice.
+- **The lifecycle is enforced server-side**: `detected -> reviewed -> accepted ->
+  implemented`, with `rejected` reachable from any pre-implementation state and the
+  terminal states (`rejected`, `outcome_measured`) refusing every move with 422 plus
+  the allowed list. `implemented -> outcome_measured` is deliberately absent from PATCH:
+  that move happens only by POSTing an outcome, so a "measured" state can never be
+  claimed without a measurement. Outcomes are refused before implementation, and
+  `metric_before` / `metric_after` must arrive together or not at all, so a delta is
+  never half a comparison.
+- **Outcome stats never guess**: `was_useful: null` stays `null`, `usefulness_rate` is
+  computed only over explicitly rated outcomes (`null` when none are rated), and
+  `avg_metric_delta` averages only pairs where both values were recorded.
+
+**Consequences.**
+
+- Every finding is reproducible from the published thresholds and the stored rows;
+  tests assert hand-computed numbers (-50 % growth, z = 269.8, churn risk 0.7344,
+  outcome delta 15) rather than snapshots.
+- No migration was needed: the phase reuses the Phase 1 `recommendations` and
+  `recommendation_outcomes` tables, so the migration chain is unchanged.
+- The *module* placeholder retires with this phase: all eight modules ship, and the
+  navigation test asserts real content instead of a pending state. ADR-004's honest-state
+  principle still governs data gaps (missing baselines, unrated outcomes, thin ranges).
+- Rule thresholds are code, not configuration; per-workspace tuning is deferred until a
+  rescan can still be explained to a reader.
