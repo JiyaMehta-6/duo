@@ -34,10 +34,8 @@ reporting, CLV prediction and retention recommendations **without being calculat
 | 07 | Decision Intelligence | Evidence-backed recommendations | ✅ Phase 10 |
 | 08 | Data Studio | Import, validate, map, version datasets | ✅ Phase 2 |
 
-**Current status: Phase 11 (Integration, performance, global filters, full test
-pass: end-to-end tests across every module, N+1 query patterns removed with
-scale-independent query budgets, and the global date range proven across
-modules) complete.**
+**Current status: Phase 12 (GitHub release: contribution guide, flow diagrams,
+screenshots of the live app) complete — all 12 roadmap phases delivered.**
 Phase 1 delivered the full 33-table schema, JWT authentication with bcrypt password hashing,
 B2B/B2C workspace isolation with four-level RBAC, audit logging, and a deterministic synthetic
 dataset (≈70k rows + sample CSVs) reproducible with `make seed`. Phase 2 adds real CSV/Excel
@@ -110,7 +108,9 @@ flowchart TB
 
 Every analytical module reads through the **same metric registry and data layer** — one
 formula per KPI, defined in `backend/app/services/analytics/registry.py`, served by the
-metrics API and summarised in `docs/development/phase-3.md` (ADR-013).
+metrics API and summarised in `docs/development/phase-3.md` (ADR-013). Step-by-step
+flows (request lifecycle, data flow, recommendation lifecycle) are drawn in
+[`docs/diagrams.md`](docs/diagrams.md).
 
 ---
 
@@ -236,7 +236,7 @@ Phase-by-phase delivery (see `docs/development/`):
 9. ✅ Product Management Studio (backlog, RICE, roadmap, releases, experiments)
 10. ✅ Decision Intelligence (recommendation engine + outcome tracking)
 11. ✅ Integration, performance, global filters, full test pass
-12. GitHub release: docs, diagrams, screenshots, contribution guides
+12. ✅ GitHub release: docs, diagrams, screenshots, contribution guides
 
 Each phase ships with its own tests and a written summary in `docs/development/`.
 
@@ -275,11 +275,26 @@ migrations, pytest / eslint, prettier, tsc, vitest and a production build.
 
 ---
 
+## Screenshots
+
+Captured from the running application (seeded demo workspace, `duo@demo.example`):
+
+| | |
+|---|---|
+| ![Overview](docs/screenshots/overview.jpg) | ![Business Intelligence](docs/screenshots/business-intelligence.jpg) |
+| **Overview** — key metrics with period comparisons | **Business Intelligence** — P&L, trend, CSV export |
+| ![Predictive Intelligence](docs/screenshots/predictive-intelligence.jpg) | ![Decision Intelligence](docs/screenshots/decision-intelligence.jpg) |
+| **Predictive Intelligence** — forecast with holdout MAE | **Decision Intelligence** — live rule scan ("3 created · 0 skipped") |
+
+---
+
 ## Contributing
 
-Contributions are welcome. The project is structured phase by phase — start with
-`docs/development/decisions.md` (the ADR log), then `docs/development/phase-1.md`,
-`phase-2.md` and `phase-3.md`. A dedicated `CONTRIBUTING.md` arrives in Phase 12.
+Read **[CONTRIBUTING.md](CONTRIBUTING.md)** — setup, the exact checks CI runs,
+where each kind of change belongs, conventions and the PR checklist. Start with
+the ADR log in [`docs/development/decisions.md`](docs/development/decisions.md)
+for the "why" behind each decision, and [`docs/diagrams.md`](docs/diagrams.md)
+for the request, data and recommendation flows.
 
 ## Licence
 
