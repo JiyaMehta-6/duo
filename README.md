@@ -30,12 +30,14 @@ reporting, CLV prediction and retention recommendations **without being calculat
 | 03 | Product Intelligence | Events, funnels, engagement, adoption | ✅ Phase 6 |
 | 04 | Market Intelligence | Competitors, pricing, local sentiment | ✅ Phase 7 |
 | 05 | Predictive Intelligence | Forecasting, churn, anomaly ML models | ✅ Phase 8 |
-| 06 | Product Management | Roadmap, backlog, RICE scoring | ⏳ Phase 9 |
+| 06 | Product Management | Roadmap, backlog, RICE scoring | ✅ Phase 9 |
 | 07 | Decision Intelligence | Evidence-backed recommendations | ⏳ Phase 10 |
 | 08 | Data Studio | Import, validate, map, version datasets | ✅ Phase 2 |
 
-**Current status: Phase 8 (Predictive Intelligence: trend forecasting with time-aware
-validation, anomaly detection, churn risk and a versioned model registry) complete.**
+**Current status: Phase 9 (Product Management Studio: evidence-linked backlog with user
+stories, RICE scoring with the calculation on show, impact/effort matrix, roadmap
+milestones, post-release monitoring and locally computed experiment statistics)
+complete.**
 Phase 1 delivered the full 33-table schema, JWT authentication with bcrypt password hashing,
 B2B/B2C workspace isolation with four-level RBAC, audit logging, and a deterministic synthetic
 dataset (≈70k rows + sample CSVs) reproducible with `make seed`. Phase 2 adds real CSV/Excel
@@ -60,7 +62,11 @@ the same stored rows: an OLS trend forecast validated on a time-aware holdout,
 Iglewicz–Hoaglin modified z-score anomaly flags, a transparent weighted churn-risk score
 with every component exposed, and a model registry that versions each training run with
 its metrics, limitations and persisted predictions — no external API, no ML download,
-every number reporting its own limits (ADR-022). Modules are delivered phase
+every number reporting its own limits (ADR-022). Phase 9 adds the Product Management
+Studio: an evidence-linked feature backlog with user stories and acceptance criteria,
+RICE scores recomputed server-side on every write, a median-split impact/effort matrix,
+dated roadmap milestones, post-release usage measured from real feature events, and A/B
+lift/p-values from a local two-proportion z-test (ADR-023). Modules are delivered phase
 by phase; unimplemented modules display an honest "scheduled for Phase N" state — **never
 fake charts or hardcoded metrics**.
 
@@ -220,7 +226,7 @@ Phase-by-phase delivery (see `docs/development/`):
 6. ✅ Product Intelligence (engagement, funnels, feature adoption, retention)
 7. ✅ Market Intelligence (competitors, pricing, gaps, local sentiment)
 8. ✅ Predictive Intelligence (forecasting, anomalies, churn risk, model registry)
-9. Product Management Studio (RICE, roadmap, experiments)
+9. ✅ Product Management Studio (backlog, RICE, roadmap, releases, experiments)
 10. Decision Intelligence (recommendation engine + outcome tracking)
 11. Integration, performance, global filters, full test pass
 12. GitHub release: docs, diagrams, screenshots, contribution guides
@@ -231,8 +237,8 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 
 ## Known limitations
 
-- Modules 06–07 are scheduled and clearly labelled as pending in the UI — no placeholder
-  charts or hardcoded metrics exist anywhere (ADR-004).
+- Module 07 (Decision Intelligence) is scheduled and clearly labelled as pending in the
+  UI — no placeholder charts or hardcoded metrics exist anywhere (ADR-004).
 - Data Studio ingests CSV/TSV/Excel (`.xlsx`/`.xlsm`) only; legacy `.xls` and live database
   or API sources are honestly rejected or reserved for later phases (ADR-010). Data Studio
   stores and scores data but computes no KPI itself — every KPI comes from the shared
@@ -250,8 +256,8 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 ## Testing
 
 ```bash
-uv run pytest     # 239 backend tests
-cd frontend && npm run test   # 65 frontend tests
+uv run pytest     # 255 backend tests
+cd frontend && npm run test   # 72 frontend tests
 ```
 
 Both suites run in CI on every push (`/.github/workflows/ci.yml`): ruff, mypy, Alembic

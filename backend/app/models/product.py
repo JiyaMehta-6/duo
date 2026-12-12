@@ -70,6 +70,11 @@ class FeatureRequest(Base, TimestampMixin, WorkspaceScopedMixin):
     roadmap_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("product_roadmap.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    # Release tracking (Phase 9): link to the tracked feature key in
+    # `features`/`feature_events` and the date it shipped, so post-release
+    # usage can be measured instead of guessed.
+    feature_key: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    released_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_by_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )

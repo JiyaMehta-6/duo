@@ -18,6 +18,15 @@ import type {
   ModelDetail,
   ModelList,
 } from "../src/types/predictive";
+import type {
+  Backlog,
+  Experiment,
+  Feature,
+  Matrix,
+  Releases,
+  Roadmap,
+  Story,
+} from "../src/types/studio";
 
 export const healthFixture: HealthResponse = {
   status: "ok",
@@ -851,6 +860,273 @@ export const trainedModelDetailFixture: ModelDetail = {
   predictions: modelDetailFixture.predictions,
 };
 
+/** Backlog with resolved and unresolved evidence (Phase 9). */
+export const backlogFixture: Backlog = {
+  items: [
+    {
+      id: 1,
+      title: "Export centre",
+      description: "CSV export for every report",
+      source: "analytics",
+      evidence: {
+        source: "analytics",
+        ref: "revenue",
+        resolved: true,
+        label: "Metric: Revenue (currency)",
+        note: "Linked to a metric in the shared registry.",
+      },
+      status: "requested",
+      priority: "high",
+      stage: "planned",
+      rice: {
+        reach: 1000,
+        impact: 2,
+        confidence: 0.8,
+        effort: 2,
+        score: 800,
+        formula: "(reach x impact x confidence) / effort",
+      },
+      roadmap_id: 1,
+      roadmap_name: "Q1 2026",
+      feature_key: null,
+      released_on: null,
+      stories: [
+        {
+          id: 1,
+          feature_request_id: 1,
+          title: "Download CSV",
+          description: "As an analyst I want to download the report",
+          acceptance_criteria: ["CSV downloads when clicked", "Columns match the table"],
+          status: "todo",
+        },
+      ],
+      created_at: "2026-12-01T00:00:00",
+    },
+    {
+      id: 2,
+      title: "Gut feel button",
+      description: "",
+      source: "manual",
+      evidence: {
+        source: "manual",
+        ref: "",
+        resolved: false,
+        label: null,
+        note: "Manual assumption — not linked to measured evidence.",
+      },
+      status: "requested",
+      priority: "medium",
+      stage: "idea",
+      rice: {
+        reach: 100,
+        impact: 1,
+        confidence: 0.5,
+        effort: 1,
+        score: 50,
+        formula: "(reach x impact x confidence) / effort",
+      },
+      roadmap_id: null,
+      roadmap_name: null,
+      feature_key: null,
+      released_on: null,
+      stories: [],
+      created_at: "2026-12-02T00:00:00",
+    },
+  ],
+  total: 2,
+  stages: { idea: 1, planned: 1, in_progress: 0, released: 0, retired: 0 },
+  formula: "(reach x impact x confidence) / effort",
+};
+
+/** Feature returned by POST /backlog (Phase 9). */
+export const createdFeatureFixture: Feature = {
+  id: 3,
+  title: "Dark mode",
+  description: "",
+  source: "manual",
+  evidence: {
+    source: "manual",
+    ref: "",
+    resolved: false,
+    label: null,
+    note: "Manual assumption — not linked to measured evidence.",
+  },
+  status: "requested",
+  priority: "medium",
+  stage: "idea",
+  rice: {
+    reach: 1000,
+    impact: 1,
+    confidence: 1,
+    effort: 1,
+    score: 1000,
+    formula: "(reach x impact x confidence) / effort",
+  },
+  roadmap_id: null,
+  roadmap_name: null,
+  feature_key: null,
+  released_on: null,
+  stories: [],
+  created_at: "2026-12-11T00:00:00",
+};
+
+/** Story returned by POST /backlog/1/stories (Phase 9). */
+export const createdStoryFixture: Story = {
+  id: 2,
+  feature_request_id: 1,
+  title: "Keyboard shortcut",
+  description: "",
+  acceptance_criteria: ["Ctrl+E exports"],
+  status: "todo",
+};
+
+/** Median-split impact/effort matrix (Phase 9). */
+export const matrixFixture: Matrix = {
+  points: [
+    {
+      id: 1,
+      title: "A",
+      reach: 100,
+      impact: 3,
+      effort: 1,
+      score: 300,
+      stage: "planned",
+      quadrant: "quick_win",
+    },
+    {
+      id: 2,
+      title: "B",
+      reach: 100,
+      impact: 2,
+      effort: 3,
+      score: 66.6667,
+      stage: "idea",
+      quadrant: "fill_in",
+    },
+    {
+      id: 3,
+      title: "C",
+      reach: 100,
+      impact: 3,
+      effort: 7,
+      score: 42.8571,
+      stage: "idea",
+      quadrant: "quick_win",
+    },
+    {
+      id: 4,
+      title: "D",
+      reach: 100,
+      impact: 1,
+      effort: 10,
+      score: 10,
+      stage: "idea",
+      quadrant: "time_sink",
+    },
+    {
+      id: 5,
+      title: "E",
+      reach: 100,
+      impact: 3,
+      effort: 9,
+      score: 33.3333,
+      stage: "idea",
+      quadrant: "big_bet",
+    },
+  ],
+  median_effort: 7,
+  median_impact: 3,
+  note: "Quadrants split at the median effort and median impact of the current backlog.",
+};
+
+/** One milestone with a linked feature (Phase 9). */
+export const roadmapFixture: Roadmap = {
+  milestones: [
+    {
+      id: 1,
+      name: "Q1 2026",
+      description: "First quarter",
+      status: "planned",
+      target_date: "2026-03-31",
+      feature_count: 1,
+      total_rice: 800,
+      features: [{ id: 1, title: "Export centre", stage: "planned", rice_score: 800 }],
+    },
+  ],
+  unassigned_features: 1,
+};
+
+/** One tracked release with usage and one untracked release (Phase 9). */
+export const releasesFixture: Releases = {
+  range: { from: "2026-01-01", to: "2026-03-31" },
+  releases: [
+    {
+      feature_request_id: 1,
+      title: "Dashboards",
+      stage: "released",
+      feature_key: "dashboards",
+      released_on: "2026-01-01",
+      usage: {
+        users: 2,
+        usage: 5,
+        adoption_rate: 0.25,
+        window_from: "2026-01-01",
+        window_to: "2026-03-31",
+      },
+      note: "Usage measured from feature_events since release.",
+    },
+    {
+      feature_request_id: 2,
+      title: "Untracked ship",
+      stage: "released",
+      feature_key: null,
+      released_on: "2026-02-01",
+      usage: null,
+      note: "Not tracked: link a feature_key and released_on to measure post-release usage.",
+    },
+  ],
+  note: "Adoption = distinct subjects using the feature ÷ 8 active subjects in the workspace.",
+};
+
+/** One experiment with a significant local z-test (Phase 9). */
+export const experimentsFixture: Experiment[] = [
+  {
+    id: 1,
+    name: "New checkout button",
+    hypothesis: "A green button converts better",
+    primary_metric: "conversion",
+    status: "running",
+    started_on: "2026-12-01",
+    ended_on: null,
+    feature_request_id: null,
+    results: [
+      {
+        id: 1,
+        variant: "control",
+        sample_size: 1000,
+        metric_value: 0,
+        conversion_rate: 0.2,
+        lift: 0,
+        p_value: null,
+        is_significant: false,
+        recorded_at: "2026-12-01T00:00:00",
+      },
+      {
+        id: 2,
+        variant: "green",
+        sample_size: 1000,
+        metric_value: 0,
+        conversion_rate: 0.3,
+        lift: 0.1,
+        p_value: 0.0000003,
+        is_significant: true,
+        recorded_at: "2026-12-01T00:00:00",
+      },
+    ],
+    note: "Lift and p-value are computed locally (two-proportion z-test, p < 0.05 significant) against the first recorded variant.",
+  },
+];
+
 /**
  * Stub `fetch` with URL-based responses for the endpoints DUO uses.
  *
@@ -926,6 +1202,14 @@ export function authenticatedRoutes(): Record<string, Route> {
     "POST /api/v1/workspaces/1/models/revenue_forecast/train": {
       body: trainedModelDetailFixture,
     },
+    // Product Management Studio reads for the default workspace.
+    "/api/v1/workspaces/1/backlog": { body: backlogFixture },
+    "POST /api/v1/workspaces/1/backlog": { body: createdFeatureFixture },
+    "POST /api/v1/workspaces/1/backlog/1/stories": { body: createdStoryFixture },
+    "/api/v1/workspaces/1/rice-matrix": { body: matrixFixture },
+    "/api/v1/workspaces/1/roadmap": { body: roadmapFixture },
+    "/api/v1/workspaces/1/releases": { body: releasesFixture },
+    "/api/v1/workspaces/1/experiments": { body: { experiments: experimentsFixture } },
   };
 }
 

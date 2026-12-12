@@ -511,3 +511,46 @@ and scored on the same rows reports an error it never actually made.
 - Three dependency-free estimators are unit-tested against hand-computed expectations;
   swapping in a real ML stack later would only replace the estimator bodies, not the
   registry, schemas or UI contracts.
+
+---
+
+## ADR-023 - Prioritisation maths is recomputed on write, and evidence is resolved not asserted
+
+**Context.** Phase 9 needs RICE scoring, an impact/effort matrix, post-release monitoring
+and A/B statistics. A stored score that a user could hand-edit drifts from its inputs;
+"evidence-linked" priorities can quietly become decoration; and significance claims without
+a real calculation are fake precision.
+
+**Decision.**
+
+- **RICE is recomputed on every write** by `app.services.scoring.rice`
+  (`(reach x impact x confidence) / effort`, 4 dp). Impossible inputs — reach < 0,
+  impact <= 0, confidence outside (0, 1], effort <= 0 — are refused with 422 instead of
+  silently defaulted, so `rice_score` always equals the formula printed in the response.
+- **Evidence is resolved, not asserted.** Each backlog item stores `source` +
+  `evidence_ref`; the API checks the ref against the metric registry (`analytics`),
+  the recommendation table (`decision`) and tracked/competitor feature keys (`market`),
+  returning a human label when it resolves and `resolved: false` with the failed ref
+  when it does not. `manual` is labelled an assumption verbatim.
+- **Post-release monitoring** uses two new columns (`feature_key`, `released_on`,
+  migration `c4f8a21d9b52`) and measures real `feature_events` in
+  `[max(released_on, from), to]`: distinct users, uses, and
+  `adoption = users / active subjects`. Untracked releases return `usage: null` with an
+  explanation — a missing tracker is stated, never rendered as zero usage.
+- **Experiment statistics are local maths**: lift (absolute rate difference) and a pooled
+  two-proportion z-test with `p = erfc(|z| / sqrt(2))` from the standard library.
+  The first recorded variant is the control; editing the control recomputes every other
+  arm; an arm with no sample reports `p_value: null` (never 0 or 1) and cannot be
+  significant; significance is `p < 0.05`.
+- **Quadrants are relative**: quick win / big bet / fill-in / time sink split at the
+  median effort and median impact of the *current* backlog, and the response says so —
+  no hidden absolute thresholds.
+
+**Consequences.**
+
+- Any displayed score can be reproduced by the reader from the displayed inputs; tests
+  assert hand-computed values (800, 12.5, lift 0.1 / -0.1) rather than snapshots.
+- "Linked to evidence" means a checked reference with a resolvable label, or an honest
+  gap — Decision Intelligence (Phase 10) consumes the same refs.
+- Significance claims are only as good as the recorded sample sizes; the UI shows n,
+  lift and p together so a reader can judge, and no sequential-testing claim is made.
