@@ -23,7 +23,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import DbSession, WorkspaceContext, require_permission
 from app.api.v1.analytics import (
@@ -497,6 +497,7 @@ def list_models(ctx: ReadAccess, db: DbSession) -> ModelListOut:
         db.execute(
             select(ModelRegistry)
             .where(ModelRegistry.workspace_id == ctx.workspace_id)
+            .options(selectinload(ModelRegistry.runs))
             .order_by(ModelRegistry.model_key)
         )
         .scalars()

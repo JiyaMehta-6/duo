@@ -34,9 +34,10 @@ reporting, CLV prediction and retention recommendations **without being calculat
 | 07 | Decision Intelligence | Evidence-backed recommendations | ✅ Phase 10 |
 | 08 | Data Studio | Import, validate, map, version datasets | ✅ Phase 2 |
 
-**Current status: Phase 10 (Decision Intelligence: deterministic rule scans producing
-evidence-backed recommendations, a server-enforced reviewed → accepted → implemented
-lifecycle, and outcome tracking with honest usefulness math) complete.**
+**Current status: Phase 11 (Integration, performance, global filters, full test
+pass: end-to-end tests across every module, N+1 query patterns removed with
+scale-independent query budgets, and the global date range proven across
+modules) complete.**
 Phase 1 delivered the full 33-table schema, JWT authentication with bcrypt password hashing,
 B2B/B2C workspace isolation with four-level RBAC, audit logging, and a deterministic synthetic
 dataset (≈70k rows + sample CSVs) reproducible with `make seed`. Phase 2 adds real CSV/Excel
@@ -71,6 +72,10 @@ risk, growth opportunities) turn stored rows into evidence-backed recommendation
 server-enforced lifecycle, idempotent scans that never duplicate advice, and outcome
 records whose usefulness statistics only count explicitly rated results (ADR-024). Every
 module now ships — no pending placeholders, no fake charts, no hardcoded metrics.
+Phase 11 hardens the whole: list endpoints eager-load their children so query counts
+stay constant at any row count (tested budgets, ADR-025), an end-to-end test walks
+orders → analytics → decisions → studio → outcome, and the global date range is
+proven to follow the user across every module.
 
 ---
 
@@ -230,7 +235,7 @@ Phase-by-phase delivery (see `docs/development/`):
 8. ✅ Predictive Intelligence (forecasting, anomalies, churn risk, model registry)
 9. ✅ Product Management Studio (backlog, RICE, roadmap, releases, experiments)
 10. ✅ Decision Intelligence (recommendation engine + outcome tracking)
-11. Integration, performance, global filters, full test pass
+11. ✅ Integration, performance, global filters, full test pass
 12. GitHub release: docs, diagrams, screenshots, contribution guides
 
 Each phase ships with its own tests and a written summary in `docs/development/`.
@@ -242,6 +247,8 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 - Decision Intelligence rules use published fixed thresholds (ADR-024): reproducible and
   testable, but not tunable per workspace yet; `confidence` is an evidence strength, not a
   probability the advice is right. Rule findings are never linked across re-scans.
+- Time series ship as JSON capped at 400 points per response; query counts are bounded
+  by tested budgets (ADR-025) but payload size and caching are not.
 - Data Studio ingests CSV/TSV/Excel (`.xlsx`/`.xlsm`) only; legacy `.xls` and live database
   or API sources are honestly rejected or reserved for later phases (ADR-010). Data Studio
   stores and scores data but computes no KPI itself — every KPI comes from the shared
@@ -259,8 +266,8 @@ Each phase ships with its own tests and a written summary in `docs/development/`
 ## Testing
 
 ```bash
-uv run pytest     # 270 backend tests
-cd frontend && npm run test   # 79 frontend tests
+uv run pytest     # 276 backend tests
+cd frontend && npm run test   # 80 frontend tests
 ```
 
 Both suites run in CI on every push (`/.github/workflows/ci.yml`): ruff, mypy, Alembic

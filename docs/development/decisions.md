@@ -604,3 +604,38 @@ count silence as success would all be fake intelligence.
   principle still governs data gaps (missing baselines, unrated outcomes, thin ranges).
 - Rule thresholds are code, not configuration; per-workspace tuning is deferred until a
   rescan can still be explained to a reader.
+
+## ADR-025 - List endpoints load children eagerly, and query count must be scale-independent
+
+**Context.** With every module shipped, the remaining risk is silent degradation:
+several list endpoints loaded child rows lazily (stories, outcomes, runs, results)
+and resolved evidence per item, issuing one extra SQL statement per row. A 5-row
+demo looks fine; a 5,000-row workspace does not. Phase 3 already flagged
+performance as a Phase 11 concern.
+
+**Decision.**
+
+- **Eager-load children on every list**: `selectinload` for
+  `FeatureRequest.user_stories`, `Recommendation.outcomes`, `ModelRegistry.runs`
+  and `Experiment.results`, so one list request is a fixed number of statements
+  regardless of row count.
+- **Resolve evidence from one shared cache.** Backlog lists build a single
+  `EvidenceCache` (recommendation titles, tracked feature keys, rival-shipped
+  feature keys - 3 bulk queries) when, and only when, a `decision`/`market` ref
+  needs it; single-item endpoints build the same cache lazily. Resolved labels
+  are unchanged - the cache is a transport optimisation, not a behaviour change.
+- **Query count is the tested contract.** `tests/test_performance.py` counts SQL
+  statements per request, grows each table tenfold and asserts the counts are
+  **equal** (a rising count is an N+1 regression) and within an absolute budget
+  of 12 statements. Behaviour tests assert the payload is still complete at the
+  larger size, so the budget cannot be met by returning less.
+
+**Consequences.**
+
+- Every list endpoint now runs O(1) statements in the number of rows; the
+  integration test proves the eager loads did not change any response.
+- The budget is deliberately generous (auth + workspace resolution + counts
+  already cost a handful) - it exists to catch per-row growth, not to pin an
+  exact count that would break on innocent constant additions.
+- Payload size is explicitly *not* covered: series remain capped at 400 JSON
+  points (ADR-015) and no streaming or caching layer exists yet.

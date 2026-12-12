@@ -23,11 +23,11 @@ Everything is computed from stored rows with the calculation visible
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, TypedDict
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import DbSession, WorkspaceContext, require_permission
 from app.api.v1.analytics import ReadAccess, _model, _resolve_range
@@ -111,7 +111,52 @@ def _milestone_or_404(db: Session, ws: int, milestone_id: int) -> ProductRoadmap
     return row
 
 
-def _evidence(db: Session, ws: int, source: str, ref: str) -> EvidenceOut:
+class EvidenceCache(TypedDict):
+    """Pre-fetched workspace lookups so a list resolves evidence in memory."""
+
+    recommendations: dict[int, str]
+    tracked: dict[str, str]
+    rival: set[str]
+
+
+def _evidence_cache(db: Session, ws: int) -> EvidenceCache:
+    """Workspace lookups for evidence resolution, fetched once per list.
+
+    Without this a backlog of N decision/market items issues N+1 queries
+    (Phase 11); with it the cost is a constant 3 queries at any N.
+    """
+    from app.models.market import Competitor, CompetitorProduct
+
+    recommendations = {
+        int(rid): title
+        for rid, title in db.execute(
+            select(Recommendation.id, Recommendation.title).where(
+                Recommendation.workspace_id == ws
+            )
+        ).all()
+    }
+    tracked = dict(
+        db.execute(
+            select(Feature.key, Feature.name).where(Feature.workspace_id == ws)
+        ).all()
+    )
+    rival: set[str] = set()
+    for (features,) in db.execute(
+        select(CompetitorProduct.features)
+        .join(Competitor, CompetitorProduct.competitor_id == Competitor.id)
+        .where(Competitor.workspace_id == ws)
+    ).all():
+        rival.update(key for key, offered in (features or {}).items() if offered)
+    return {"recommendations": recommendations, "tracked": tracked, "rival": rival}
+
+
+def _evidence(
+    db: Session,
+    ws: int,
+    source: str,
+    ref: str,
+    cache: EvidenceCache | None = None,
+) -> EvidenceOut:
     """Resolve a backlog item's evidence ref, or say plainly that it does not."""
     if source == "manual" or not ref:
         return EvidenceOut(
@@ -127,33 +172,21 @@ def _evidence(db: Session, ws: int, source: str, ref: str) -> EvidenceOut:
         metric = get_metric(ref)
         if metric is not None:
             label = f"Metric: {metric.label} ({metric.unit})"
-    elif source == "decision":
-        if ref.isdigit():
-            rec = db.execute(
-                select(Recommendation).where(
-                    Recommendation.id == int(ref), Recommendation.workspace_id == ws
-                )
-            ).scalars().first()
-            if rec is not None:
-                label = f"Recommendation: {rec.title}"
-    elif source == "market":
-        tracked = db.execute(
-            select(Feature).where(Feature.workspace_id == ws, Feature.key == ref)
-        ).scalars().first()
-        if tracked is not None:
-            label = f"Tracked feature: {tracked.name}"
-
-    if label is None and source == "market" and ref:
-        # Competitor feature matrix: is any competitor shipping this key?
-        from app.models.market import Competitor, CompetitorProduct
-
-        rows = db.execute(
-            select(CompetitorProduct.features)
-            .join(Competitor, CompetitorProduct.competitor_id == Competitor.id)
-            .where(Competitor.workspace_id == ws)
-        ).all()
-        if any((features or {}).get(ref) for (features,) in rows):
-            label = f"Competitor feature: {ref} (offered by rivals)"
+    elif source in ("decision", "market"):
+        if cache is None:
+            cache = _evidence_cache(db, ws)
+        if source == "decision":
+            if ref.isdigit():
+                title = cache["recommendations"].get(int(ref))
+                if title is not None:
+                    label = f"Recommendation: {title}"
+        else:
+            name = cache["tracked"].get(ref)
+            if name is not None:
+                label = f"Tracked feature: {name}"
+            elif ref in cache["rival"]:
+                # Competitor feature matrix: is any rival shipping this key?
+                label = f"Competitor feature: {ref} (offered by rivals)"
 
     return EvidenceOut(
         source=source,  # type: ignore[arg-type]
@@ -186,13 +219,18 @@ def _story_out(story: UserStory) -> StoryOut:
     )
 
 
-def _feature_out(db: Session, item: FeatureRequest, milestone_names: dict[int, str]) -> FeatureOut:
+def _feature_out(
+    db: Session,
+    item: FeatureRequest,
+    milestone_names: dict[int, str],
+    cache: EvidenceCache | None = None,
+) -> FeatureOut:
     return FeatureOut(
         id=item.id,
         title=item.title,
         description=item.description,
         source=item.source,
-        evidence=_evidence(db, item.workspace_id, item.source, item.evidence_ref),
+        evidence=_evidence(db, item.workspace_id, item.source, item.evidence_ref, cache),
         status=item.status,
         priority=item.priority,
         stage=str(item.stage),
@@ -238,7 +276,11 @@ def backlog(
     roadmap_id: int | None = None,
 ) -> BacklogListOut:
     """Every backlog item with its stories, RICE breakdown and evidence."""
-    stmt = select(FeatureRequest).where(FeatureRequest.workspace_id == ctx.workspace_id)
+    stmt = (
+        select(FeatureRequest)
+        .where(FeatureRequest.workspace_id == ctx.workspace_id)
+        .options(selectinload(FeatureRequest.user_stories))
+    )
     if stage is not None:
         if stage not in STAGES:
             raise HTTPException(status_code=422, detail=f"Unknown stage '{stage}'.")
@@ -261,8 +303,14 @@ def backlog(
     stages = dict.fromkeys(STAGES, 0)
     for row in rows:
         stages[str(row.stage)] = stages.get(str(row.stage), 0) + 1
+    # Resolve every item's evidence from one shared cache instead of querying
+    # per row (Phase 11: constant query count at any backlog size).
+    needs_evidence = any(
+        row.source in ("decision", "market") and row.evidence_ref for row in rows
+    )
+    cache = _evidence_cache(db, ctx.workspace_id) if needs_evidence else None
     return BacklogListOut(
-        items=[_feature_out(db, row, names) for row in rows],
+        items=[_feature_out(db, row, names, cache) for row in rows],
         total=len(rows),
         stages=stages,
         formula=RICE_FORMULA,
@@ -696,6 +744,7 @@ def experiments(ctx: ReadAccess, db: DbSession) -> ExperimentsListOut:
         db.execute(
             select(Experiment)
             .where(Experiment.workspace_id == ctx.workspace_id)
+            .options(selectinload(Experiment.results))
             .order_by(Experiment.id.desc())
         )
         .scalars()

@@ -22,7 +22,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import DbSession, WorkspaceContext, require_permission
 from app.api.v1.analytics import (
@@ -225,7 +225,11 @@ def list_recommendations(
             detail=f"Unknown priority '{priority}'. Valid: {', '.join(sorted(valid_priorities))}.",
         )
 
-    stmt = select(Recommendation).where(Recommendation.workspace_id == ctx.workspace_id)
+    stmt = (
+        select(Recommendation)
+        .where(Recommendation.workspace_id == ctx.workspace_id)
+        .options(selectinload(Recommendation.outcomes))
+    )
     if status is not None:
         stmt = stmt.where(Recommendation.status == status)
     if priority is not None:
