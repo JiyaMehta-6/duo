@@ -65,6 +65,10 @@ in Phase 0 (API/database health from the backend).
 
 **Consequences.** Users always see truthful states; no fake metrics exist anywhere in the UI.
 
+**Status (Phase 10).** The `ModulePending` component and every placeholder page were deleted
+once each module shipped for real; the underlying rule — never render fake data — remains in
+force (see ADR-024).
+
 ---
 
 ## ADR-005 — TypeScript 5.9 instead of 7.x
@@ -177,7 +181,8 @@ either.
 
 - `uv.lock` is unchanged by Phase 2; `uv sync --locked` in CI keeps working as-is.
 - Supported formats are honestly scoped: CSV/TSV/Excel now, live connections later
-  (ADR-004 already requires honest `ModulePending` states).
+  (ADR-004 established honest module states; its `ModulePending` component was retired in
+  Phase 10).
 - Excel support covers the workbook formats people actually export (`.xlsx`/`.xlsm` with
   shared strings, inline strings and ISO dates). Legacy `.xls` (OLE2) is rejected with a
   clear error rather than silently mis-parsed.
