@@ -38,7 +38,8 @@ export function ProductIntelligencePage() {
   const adoption = useQuery({
     queryKey: ["feature-adoption", workspaceId, from, to],
     queryFn: () => fetchFeatureAdoption(workspaceId!, rangeParams),
-    enabled: !!workspaceId,
+    // B2B-only endpoint: the backend answers 404 on B2C workspaces by design.
+    enabled: !!workspaceId && current?.business_model === "b2b",
     retry: 1,
   });
   const retention = useQuery({
