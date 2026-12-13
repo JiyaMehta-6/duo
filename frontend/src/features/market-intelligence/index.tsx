@@ -234,7 +234,7 @@ export function MarketIntelligencePage() {
               analysed locally — no external service
             </span>
           </h2>
-          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-4 last:col-span-2 sm:grid-cols-5 sm:last:col-span-1">
             <Stat label="Reviews" value={sentimentData.reviews} />
             <Stat
               label="Avg score"

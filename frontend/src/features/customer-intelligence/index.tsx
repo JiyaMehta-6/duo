@@ -14,6 +14,7 @@ import {
 } from "../../services/customers";
 import type { AccountHealth, RfmCustomer } from "../../types/customers";
 import { formatMetricValue } from "../overview/KeyMetrics";
+import { useCurrency } from "../../hooks/useCurrency";
 
 /**
  * Customer Intelligence: RFM segments, historical customer value (with an
@@ -24,6 +25,7 @@ import { formatMetricValue } from "../overview/KeyMetrics";
 export function CustomerIntelligencePage() {
   const { current } = useWorkspaces();
   const { from, to } = useDateRange();
+  const currency = useCurrency();
   const workspaceId = current?.id ?? null;
   const isB2c = current?.business_model === "b2c";
   const enabled = workspaceId !== null;
@@ -82,7 +84,7 @@ export function CustomerIntelligencePage() {
                   <Stat label="Paying customers" value={String(value.data.paying_customers)} />
                   <Stat
                     label="Revenue / customer"
-                    value={formatMetricValue(value.data.revenue_per_customer, "currency")}
+                    value={formatMetricValue(value.data.revenue_per_customer, "currency", currency)}
                     hint="historical CLV"
                   />
                   <Stat
@@ -182,7 +184,7 @@ export function CustomerIntelligencePage() {
                               {buyer.frequency}
                             </td>
                             <td className="px-2 py-1.5 text-right tabular-nums text-gray-900">
-                              {formatMetricValue(buyer.monetary, "currency")}
+                              {formatMetricValue(buyer.monetary, "currency", currency)}
                             </td>
                             <td className="px-2 py-1.5 tabular-nums text-gray-500">
                               {buyer.r}
@@ -231,7 +233,7 @@ export function CustomerIntelligencePage() {
             Account health
             {health.data ? (
               <span className="ml-2 font-normal text-gray-400">
-                total MRR {formatMetricValue(health.data.total_mrr, "currency")} ·{" "}
+                total MRR {formatMetricValue(health.data.total_mrr, "currency", currency)} ·{" "}
                 {health.data.range.from} – {health.data.range.to}
               </span>
             ) : null}
@@ -268,7 +270,7 @@ export function CustomerIntelligencePage() {
                           <HealthBadge health={account.health} />
                         </td>
                         <td className="px-4 py-2.5 text-right font-medium tabular-nums text-gray-900">
-                          {formatMetricValue(account.mrr, "currency")}
+                          {formatMetricValue(account.mrr, "currency", currency)}
                         </td>
                         <td className="px-4 py-2.5 text-right tabular-nums text-gray-500">
                           {account.seats}

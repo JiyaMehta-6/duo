@@ -19,7 +19,7 @@ describe("predictive intelligence", () => {
     render(<App />);
 
     expect(await screen.findByText("Revenue forecast")).toBeInTheDocument();
-    expect(screen.getByText("holdout MAE 1.5")).toBeInTheDocument();
+    expect(screen.getByText("holdout MAE 1.50")).toBeInTheDocument();
     expect(screen.getByText("Train periods")).toBeInTheDocument();
     expect(screen.getByText("Holdout periods")).toBeInTheDocument();
     expect(screen.getByTestId("forecast-limit")).toHaveTextContent(

@@ -142,4 +142,17 @@ describe("analytics: value formatting", () => {
     expect(formatMetricValue(0.1675, "ratio")).toBe("16.8%");
     expect(formatMetricValue(42.4, "count")).toBe("42");
   });
+
+  it("stamps currency values with the workspace's ISO code", () => {
+    const expected = new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 2,
+    }).format(1234.5678);
+    expect(formatMetricValue(1234.5678, "currency", "USD")).toBe(expected);
+    // Unknown codes fall back to a code prefix rather than crashing.
+    expect(formatMetricValue(1234.5678, "currency", "NOT_A_CODE")).toBe("NOT_A_CODE 1,234.57");
+    // No profile yet: plain grouped number, never a guessed symbol.
+    expect(formatMetricValue(1234.5678, "currency", null)).toBe("1,234.57");
+  });
 });

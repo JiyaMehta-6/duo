@@ -3,20 +3,41 @@ import { KeyRound } from "lucide-react";
 import { useDateRange } from "../../app/DateRangeProvider";
 import { useWorkspaces } from "../../app/WorkspaceProvider";
 import { ErrorState, LoadingState } from "../../components/common/states";
+import { useCurrency } from "../../hooks/useCurrency";
 import { fetchScorecard } from "../../services/analytics";
 import type { MetricUnit, ScorecardItem } from "../../types/analytics";
 
-/** Format a metric value honestly by unit: null is an em dash, never a 0. */
-export function formatMetricValue(value: number | null, unit: MetricUnit): string {
+/**
+ * Format a metric value honestly by unit: null is an em dash, never a 0.
+ * Currency values are prefixed with the workspace's ISO currency once the
+ * profile has loaded; until then they render as plain grouped numbers.
+ */
+export function formatMetricValue(
+  value: number | null,
+  unit: MetricUnit,
+  currency?: string | null,
+): string {
   if (value === null) return "—";
   if (unit === "ratio") return `${(value * 100).toFixed(1)}%`;
-  return new Intl.NumberFormat(undefined, {
+  const options: Intl.NumberFormatOptions = {
     maximumFractionDigits: unit === "count" ? 0 : 2,
-  }).format(value);
+  };
+  if (unit === "currency" && currency) {
+    try {
+      return new Intl.NumberFormat(undefined, {
+        ...options,
+        style: "currency",
+        currency,
+      }).format(value);
+    } catch {
+      return `${currency} ${new Intl.NumberFormat(undefined, options).format(value)}`;
+    }
+  }
+  return new Intl.NumberFormat(undefined, options).format(value);
 }
 
 /** Delta versus the previous equal-length period; direction is not judged. */
-function ChangeBadge({ item }: { item: ScorecardItem }) {
+function ChangeBadge({ item, currency }: { item: ScorecardItem; currency: string | null }) {
   if (item.value === null || item.change === null) {
     return <span className="text-xs text-gray-400">no comparison</span>;
   }
@@ -27,7 +48,7 @@ function ChangeBadge({ item }: { item: ScorecardItem }) {
   const text =
     item.change_pct !== null
       ? `${up ? "+" : "−"}${Math.abs(item.change_pct * 100).toFixed(1)}%`
-      : `${up ? "+" : "−"}${formatMetricValue(Math.abs(item.change), item.unit)}`;
+      : `${up ? "+" : "−"}${formatMetricValue(Math.abs(item.change), item.unit, currency)}`;
   return (
     <span className="text-xs font-medium text-gray-500">
       <span aria-hidden="true">{up ? "▲" : "▼"}</span> {text}
@@ -43,6 +64,7 @@ function ChangeBadge({ item }: { item: ScorecardItem }) {
 export function KeyMetrics() {
   const { current } = useWorkspaces();
   const { from, to } = useDateRange();
+  const currency = useCurrency();
 
   const scorecard = useQuery({
     queryKey: ["scorecard", current?.id, from, to],
@@ -85,10 +107,10 @@ export function KeyMetrics() {
                   {item.label}
                 </p>
                 <p className="mt-2 text-2xl font-semibold tabular-nums text-gray-900">
-                  {formatMetricValue(item.value, item.unit)}
+                  {formatMetricValue(item.value, item.unit, currency)}
                 </p>
                 <p className="mt-1.5">
-                  <ChangeBadge item={item} />
+                  <ChangeBadge item={item} currency={currency} />
                 </p>
               </li>
             ))}

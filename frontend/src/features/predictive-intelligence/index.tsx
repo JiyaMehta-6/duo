@@ -28,6 +28,20 @@ const RISK_STYLES: Record<string, string> = {
   low: "bg-emerald-50 text-emerald-700",
 };
 
+/** Grouped, at most two decimals — money-like values without raw float noise. */
+function fmt(value: number): string {
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+}
+
+/** Model error metrics: grouped, two decimals — never raw float noise. */
+function formatError(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
 /** Predictive Intelligence: forecast, anomalies, churn risk, model registry. */
 export function PredictiveIntelligencePage() {
   const { current } = useWorkspaces();
@@ -129,7 +143,7 @@ export function PredictiveIntelligencePage() {
               </span>
             </h2>
             <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
-              holdout MAE {fitMae ?? "—"}
+              holdout MAE {formatError(fitMae)}
             </span>
           </div>
 
@@ -172,14 +186,8 @@ export function PredictiveIntelligencePage() {
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <Metric label="Train periods" value={String(forecastData.train_rows)} />
             <Metric label="Holdout periods" value={String(forecastData.test_rows)} />
-            <Metric
-              label="MAE"
-              value={fitMae === null || fitMae === undefined ? "—" : String(fitMae)}
-            />
-            <Metric
-              label="RMSE"
-              value={fitRmse === null || fitRmse === undefined ? "—" : String(fitRmse)}
-            />
+            <Metric label="MAE" value={formatError(fitMae)} />
+            <Metric label="RMSE" value={formatError(fitRmse)} />
           </dl>
           <p
             className="mt-3 flex items-start gap-1.5 text-xs text-gray-500"
@@ -215,8 +223,7 @@ export function PredictiveIntelligencePage() {
                 >
                   <span className="font-medium text-rose-800">{point.period}</span>
                   <span className="tabular-nums text-rose-700">
-                    {point.value.toFixed(2)} · z{" "}
-                    {point.z === null ? "undefined" : point.z.toFixed(3)}
+                    {fmt(point.value)} · z {point.z === null ? "—" : point.z.toFixed(2)}
                   </span>
                 </li>
               ))}
@@ -278,11 +285,9 @@ export function PredictiveIntelligencePage() {
                         {(customer.components.cadence * 100).toFixed(0)}%
                       </td>
                       <td className="py-1.5 text-right tabular-nums">{customer.orders}</td>
-                      <td className="py-1.5 text-right tabular-nums">
-                        {customer.value.toFixed(2)}
-                      </td>
+                      <td className="py-1.5 text-right tabular-nums">{fmt(customer.value)}</td>
                       <td className="py-1.5 text-right font-medium tabular-nums">
-                        {customer.clv_estimate.toFixed(2)}
+                        {fmt(customer.clv_estimate)}
                       </td>
                     </tr>
                   ))}
@@ -385,10 +390,11 @@ function Metric({ label, value }: { label: string; value: string }) {
 }
 
 function Stat({ label, value, testId }: { label: string; value: number; testId: string }) {
+  const display = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
   return (
     <div className="rounded-lg bg-gray-50 p-2.5" data-testid={testId}>
       <div className="text-[11px] font-medium uppercase tracking-wide text-gray-400">{label}</div>
-      <div className="mt-0.5 text-lg font-semibold tabular-nums text-gray-900">{value}</div>
+      <div className="mt-0.5 text-lg font-semibold tabular-nums text-gray-900">{display}</div>
     </div>
   );
 }

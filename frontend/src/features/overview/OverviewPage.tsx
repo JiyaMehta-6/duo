@@ -17,7 +17,7 @@ export function OverviewPage() {
     <div>
       <PageHeader
         title="Overview"
-        description="Key metrics for this workspace over the selected date range, plus live platform status. Module dashboards arrive with later phases."
+        description="Key metrics for this workspace over the selected date range, plus live platform status."
       />
 
       <KeyMetrics />
@@ -61,8 +61,11 @@ export function OverviewPage() {
           {NAV_ITEMS.filter((item) => item.path !== "/").map((item) => (
             <li key={item.path} className="flex items-center justify-between px-4 py-2.5">
               <span className="text-sm text-gray-700">{item.label}</span>
-              <span className="text-xs font-medium text-gray-400">
-                {item.phase === 0 ? "delivered" : `phase ${item.phase}`}
+              <span className="flex items-center gap-2 text-xs">
+                {item.phase > 0 ? <span className="text-gray-400">phase {item.phase}</span> : null}
+                <span className="rounded-full bg-success-50 px-2 py-0.5 font-medium text-success-600">
+                  delivered
+                </span>
               </span>
             </li>
           ))}

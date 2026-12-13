@@ -26,6 +26,7 @@ import {
 } from "../../services/analytics";
 import type { PnlRow, RankedItem } from "../../types/analytics";
 import { KeyMetrics, formatMetricValue } from "../overview/KeyMetrics";
+import { useCurrency } from "../../hooks/useCurrency";
 
 /**
  * Business Intelligence: the P&L (B2C) or MRR waterfall (B2B), a trend
@@ -36,6 +37,7 @@ import { KeyMetrics, formatMetricValue } from "../overview/KeyMetrics";
 export function BusinessIntelligencePage() {
   const { current } = useWorkspaces();
   const { from, to } = useDateRange();
+  const currency = useCurrency();
   const [exportError, setExportError] = useState<string | null>(null);
 
   const workspaceId = current?.id ?? null;
@@ -146,7 +148,7 @@ export function BusinessIntelligencePage() {
           {isB2c ? "Revenue trend" : "MRR trend"}
           {trend.data ? (
             <span className="ml-2 font-normal text-gray-400">
-              total {formatMetricValue(trend.data.total, trend.data.metric.unit)} ·{" "}
+              total {formatMetricValue(trend.data.total, trend.data.metric.unit, currency)} ·{" "}
               {trend.data.range.from} – {trend.data.range.to}
             </span>
           ) : null}
@@ -212,13 +214,13 @@ export function BusinessIntelligencePage() {
                     <tr key={row.key} className="border-b border-gray-50 last:border-0">
                       <td className="px-4 py-2.5 text-gray-700">{row.label}</td>
                       <td className="px-4 py-2.5 text-right font-medium tabular-nums text-gray-900">
-                        {formatMetricValue(row.value, row.unit)}
+                        {formatMetricValue(row.value, row.unit, currency)}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-gray-500">
-                        {formatMetricValue(row.previous, row.unit)}
+                        {formatMetricValue(row.previous, row.unit, currency)}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-gray-500">
-                        {changeText(row)}
+                        {changeText(row, currency)}
                       </td>
                     </tr>
                   ))}
@@ -289,7 +291,7 @@ export function BusinessIntelligencePage() {
                     <tr key={item.key} className="border-b border-gray-50 last:border-0">
                       <td className="px-4 py-2.5 text-gray-700">{item.label}</td>
                       <td className="px-4 py-2.5 text-right font-medium tabular-nums text-gray-900">
-                        {formatMetricValue(item.value, "currency")}
+                        {formatMetricValue(item.value, "currency", currency)}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-gray-500">
                         {(item.share * 100).toFixed(1)}%
@@ -311,11 +313,11 @@ export function BusinessIntelligencePage() {
 }
 
 /** Delta cell: percentage when defined, absolute change otherwise. */
-function changeText(row: PnlRow): string {
+function changeText(row: PnlRow, currency?: string | null): string {
   if (row.value === null || row.change === null) return "—";
   if (row.change === 0) return "0";
   if (row.change_pct !== null) {
     return `${row.change_pct > 0 ? "+" : "−"}${Math.abs(row.change_pct * 100).toFixed(1)}%`;
   }
-  return `${row.change > 0 ? "+" : "−"}${formatMetricValue(Math.abs(row.change), row.unit)}`;
+  return `${row.change > 0 ? "+" : "−"}${formatMetricValue(Math.abs(row.change), row.unit, currency)}`;
 }

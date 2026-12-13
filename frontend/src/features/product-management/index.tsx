@@ -252,7 +252,9 @@ export function ProductManagementPage() {
               </ul>
             </>
           )}
-          <p className="mt-3 text-xs text-gray-500">{matrixData.note}</p>
+          {matrixData.points.length > 0 ? (
+            <p className="mt-3 text-xs text-gray-500">{matrixData.note}</p>
+          ) : null}
         </section>
       </div>
 
